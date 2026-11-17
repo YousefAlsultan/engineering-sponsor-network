@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Compass, ExternalLink, GraduationCap, LayoutGrid, Menu, Orbit, Rocket, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Compass, CreditCard, GraduationCap, Info, LayoutGrid, Menu, Orbit, Rocket, ShieldCheck, Sparkles } from 'lucide-react';
 import MissionLoader from './mission-loader';
 
 const NAV = [
@@ -21,6 +21,20 @@ export default function SponSierraShell({children}:{children:React.ReactNode}) {
   const path=usePathname();
   const [collapsed,setCollapsed]=useState(false);
   const [mobile,setMobile]=useState(false);
+  useEffect(()=>{
+    const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    const nodes=Array.from(document.querySelectorAll<HTMLElement>('[data-ss-reveal]'));
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('ss-reveal-visible');observer.unobserve(entry.target)}});
+    },{threshold:.08,rootMargin:'0px 0px -5% 0px'});
+    nodes.forEach((node,index)=>{
+      node.style.setProperty('--ss-reveal-delay',`${Math.min(index%4,3)*65}ms`);
+      observer.observe(node);
+    });
+    document.documentElement.classList.add('ss-motion-ready');
+    return ()=>observer.disconnect();
+  },[path]);
   return <div className={`ss-shell ${collapsed?'ss-collapsed':''}`}>
     <MissionLoader/>
     <div className={`ss-mobile-shade ${mobile?'is-open':''}`} onClick={()=>setMobile(false)}/>
@@ -30,13 +44,14 @@ export default function SponSierraShell({children}:{children:React.ReactNode}) {
       <nav className="ss-nav">{NAV.map(item=><Link key={item.href} href={item.href} onClick={()=>setMobile(false)} title={item.title} className={`ss-nav-item ${path===item.href?'is-active':''}`}><item.icon size={19}/><span>{item.title}</span>{item.href==='/match'&&<i className="ss-nav-new">NEW</i>}</Link>)}</nav>
       <div className="ss-sidebar-bottom">
         <div className="ss-help-panel"><span><Rocket size={20}/></span><strong>Find your next mission.</strong><p>Discover real engineering support.</p><Link href="/match">Start matching <ArrowRight size={14}/></Link></div>
-        <div className="ss-nav-label">RESOURCES</div>
-        <a className="ss-nav-item" href="https://www.sae.org/" target="_blank" rel="noopener noreferrer"><BookOpen size={19}/><span>Engineering resources</span><ExternalLink size={12}/></a>
+        <div className="ss-nav-label">SPONSIERRA</div>
+        <Link href="/about" title="About SponSierra" onClick={()=>setMobile(false)} className={`ss-nav-item ${path==='/about'?'is-active':''}`}><Info size={19}/><span>About SponSierra</span></Link>
+        <Link href="/pricing" title="Pricing plans" onClick={()=>setMobile(false)} className={`ss-nav-item ${path==='/pricing'?'is-active':''}`}><CreditCard size={19}/><span>Pricing</span></Link>
         <div className="ss-sidebar-foot"><span className="ss-live-dot"/> Directory preview · 2026</div>
       </div>
     </aside>
     <div className="ss-app">
-      <header className="ss-topbar"><button className="ss-mobile-menu" aria-label="Open navigation" onClick={()=>setMobile(true)}><Menu size={21}/></button><div className="ss-top-location"><span className="ss-top-desktop">PLATFORM / </span>{path==='/match'?'SMART MATCH':path==='/profile'?'UNIVERSITY PROFILE':path.startsWith('/sponsors/')?'SPONSOR INTELLIGENCE':'DISCOVER'}</div><div className="ss-top-actions"><span className="ss-source-status"><ShieldCheck size={14}/> Source-backed opportunities</span><Link href="/match" className="ss-top-cta">Find my match <ArrowRight size={15}/></Link></div></header>
+      <header className="ss-topbar"><button className="ss-mobile-menu" aria-label="Open navigation" onClick={()=>setMobile(true)}><Menu size={21}/></button><div className="ss-top-location"><span className="ss-top-desktop">PLATFORM / </span>{path==='/match'?'SMART MATCH':path==='/profile'?'UNIVERSITY PROFILE':path==='/about'?'ABOUT SPONSIERRA':path==='/pricing'?'PRICING':path==='/sponsors'?'SPONSOR DIRECTORY':path.startsWith('/sponsors/')?'SPONSOR INTELLIGENCE':'DISCOVER'}</div><div className="ss-top-actions"><span className="ss-source-status"><ShieldCheck size={14}/> Source-backed opportunities</span><Link href="/match" className="ss-top-cta">Find my match <ArrowRight size={15}/></Link></div></header>
       <main className="ss-content">{children}</main>
       <footer className="ss-footer"><span>© 2026 SponSierra. Built for ambitious engineering teams.</span><span>Independent directory · Not affiliated with The Ohio State University</span></footer>
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, Orbit, X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 
 const DURATION_MS = 4400;
 const DISABLE_KEY = 'sponsierra-never-mission-animation-v2';
@@ -35,17 +35,10 @@ export default function MissionLoader() {
   if (!visible) return null;
 
   return (
-    <div className="ss-mission-loader" role="dialog" aria-modal="true" aria-label="Space shuttle deploying a rover while SponSierra opens">
+    <div className="ss-mission-loader" role="dialog" aria-modal="true" aria-label="Animated rover deployer lowering a rover while SponSierra opens">
       <div className="ss-ml-grid" aria-hidden="true" />
-      <div className="ss-ml-top">
-        <div className="ss-ml-logo"><span><Orbit size={22} /></span><strong>Spon<em>Sierra</em></strong></div>
-        <span className="ss-ml-status"><i /> MISSION SYSTEMS ONLINE</span>
-      </div>
-
       <div className="ss-ml-main">
-        <div className="ss-ml-eyebrow">A SMALL LANDING FOR A BIG IDEA</div>
-        <h2>Preparing your mission<span>.</span></h2>
-        <p>Deploying your sponsor marketplace</p>
+        <p className="ss-ml-loading-label">Deploying your sponsor marketplace</p>
 
         <div className="ss-ml-scene" aria-hidden="true">
           <svg viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg" role="presentation">
@@ -84,8 +77,8 @@ export default function MissionLoader() {
 
             <ellipse className="ss-ml-rover-shadow" cx="456" cy="397" rx="63" ry="9" fill="#6a3444" />
 
-            <g transform="translate(463 223)">
-              <path className="ss-ml-tether" d="M0 0V136" fill="none" stroke="#8a96a9" strokeWidth="2.5" strokeDasharray="5 5" strokeLinecap="round" />
+            <g transform="translate(463 182)">
+              <path className="ss-ml-tether" d="M0 0V153" fill="none" stroke="#8a96a9" strokeWidth="2.5" strokeLinecap="round" />
             </g>
 
             <g transform="translate(463 354)">
@@ -112,38 +105,32 @@ export default function MissionLoader() {
               <circle cx="530" cy="375" r="9" />
             </g>
 
-            <g transform="translate(463 195)">
-              <g className="ss-ml-shuttle">
-                <g className="ss-ml-thruster" fill="#f4ae77">
-                  <path d="M-107-18l-38 10 38 11z" />
-                  <path d="M-107 4l-44 10 44 10z" />
+            <g transform="translate(463 145)">
+              <g className="ss-ml-deployer">
+                <path d="M-67-18L-122-40M67-18l55-22M-67 16l-45 22M67 16l45 22" stroke="#697486" strokeWidth="9" strokeLinecap="round" />
+                <path d="M-133-49h31v29h-31zM102-49h31v29h-31z" fill="#9faab9" stroke="#606f7f" strokeWidth="4" />
+                <path d="M-136 24h32v25h-32zM104 24h32v25h-32z" fill="#8f9cac" stroke="#606f7f" strokeWidth="4" />
+                <g className="ss-ml-thruster" fill="#efae76">
+                  <path d="M-129 49l9 43 9-43zM111 49l9 43 9-43z" />
+                  <path d="M-126-20l7 22 8-22zM111-20l8 22 8-22z" />
                 </g>
-                <path d="M-92-11l-39-52 43 22 22 31z" fill="#aeb4c1" stroke="#697384" strokeWidth="3" />
-                <path d="M-59-15l-60 95 101-45 57-23z" fill="#e9edf2" stroke="#697384" strokeWidth="3" strokeLinejoin="round" />
-                <path d="M-90-25h103c46 0 93 12 115 23-22 13-69 26-115 26H-90q-18 0-22-23T-90-25z" fill="url(#mlHull)" stroke="#626d7e" strokeWidth="4" />
-                <path d="M13-25c46 0 93 12 115 23-22 13-69 26-115 26" fill="#f5f5f5" opacity=".7" />
-                <path d="M59-18c30 4 48 10 61 16-12 6-33 12-61 16l-14-16z" fill="url(#mlGlass)" stroke="#586373" strokeWidth="3" />
-                <path d="M-91 25l-34 45 49-17 26-29z" fill="#b7bfcc" stroke="#697384" strokeWidth="3" />
-                <path d="M-70-14h104v28H-70z" fill="#798698" opacity=".55" />
-                <path className="ss-ml-cargo" d="M-70-15h104v30H-70z" fill="#e5e9f0" stroke="#7e8796" strokeWidth="2" />
-                <path d="M-68 1h99" stroke="#9ea7b4" strokeWidth="2" strokeDasharray="6 4" />
-                <circle cx="-89" cy="-12" r="5" fill="#a90f32" />
-                <circle cx="-89" cy="13" r="5" fill="#a90f32" />
+                <path d="M-63-30h126l18 19v31L62 37H-62L-81 20v-31z" fill="url(#mlHull)" stroke="#677587" strokeWidth="4" strokeLinejoin="round" />
+                <path d="M-60-14H60M-60 17H60" stroke="#a6b3c2" strokeWidth="3" />
+                <rect x="-28" y="-20" width="56" height="42" rx="8" fill="#e2e8f0" stroke="#8592a2" strokeWidth="3" />
+                <circle cx="0" cy="0" r="13" fill="url(#mlGlass)" stroke="#8091a2" strokeWidth="4" />
+                <circle cx="0" cy="0" r="4" fill="#c7e2ea" />
+                <path d="M-12 37v8h24v-8" fill="#a9b6c4" stroke="#677587" strokeWidth="3" />
+                <rect x="-55" y="-31" width="21" height="6" rx="2" fill="#c31741" />
+                <rect x="35" y="-31" width="21" height="6" rx="2" fill="#c31741" />
               </g>
             </g>
           </svg>
         </div>
 
-        <div className="ss-ml-timeline" aria-label="Approach, deploy rover, touchdown">
-          <span className="ss-ml-step ss-ml-step-one"><i /> APPROACH</span>
-          <span className="ss-ml-step ss-ml-step-two"><i /> ROVER DEPLOYMENT</span>
-          <span className="ss-ml-step ss-ml-step-three"><i /> TOUCHDOWN</span>
-        </div>
         <div className="ss-ml-progress" aria-hidden="true"><span /></div>
       </div>
 
       <div className="ss-ml-bottom">
-        <span>SPONSIERRA / MISSION 001</span>
         <div className="ss-ml-actions">
           <button type="button" onClick={() => setVisible(false)}>Skip animation <ArrowRight size={15} /></button>
           <button type="button" onClick={() => {window.localStorage.setItem(DISABLE_KEY, 'yes'); setVisible(false);}}>Never show again <X size={14} /></button>
