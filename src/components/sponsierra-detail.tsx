@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, CalendarDays, Check, CheckCircle2, Clipboard, ExternalLink, Globe2, Layers3, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, CheckCircle2, Clipboard, ExternalLink, Globe2, Layers3, ShieldCheck, Sparkles } from 'lucide-react';
 import type { SponsorRecord } from '@/lib/sponsor-model';
 import { asList, asText, isArchived, officialUrl, sponsorInitials } from '@/lib/sponsor-view';
 
@@ -35,6 +35,6 @@ export default function SponsorDetail({record}:{record:SponsorRecord}) {
       {official&&<a className="ss-button ss-button-red" href={official} target="_blank" rel="noopener noreferrer">View official program <ExternalLink size={16}/></a>}<button className="ss-button ss-button-outline" onClick={()=>setDraft(v=>!v)}>{draft?'Close proposal builder':'Prepare a proposal draft'} <ArrowUpRight size={16}/></button><small><CheckCircle2 size={14}/> No application is submitted on this preview.</small>
     </div><div className="ss-detail-sidequote"><Sparkles size={21}/><blockquote>“The right partnership can turn a technical ambition into a real-world achievement.”</blockquote><span>THE SPONSIERRA MISSION</span></div></aside>
     </div>
-    <div className="ss-detail-end"><span>KEEP EXPLORING</span><h2>Your next opportunity is out there.</h2><Link href="/match">Find more matches <ArrowRight size={18}/></Link></div>
+    <div className="ss-detail-end"><span>KEEP EXPLORING</span><h2>Your next opportunity is out there.</h2><Link href="/sponsors">Explore more sponsorships <ArrowRight size={18}/></Link></div>
   </div>;
 }

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, ChevronLeft, ChevronRight, Compass, CreditCard, GraduationCap, Info, LayoutGrid, Menu, Orbit, Rocket, ShieldCheck, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Compass, CreditCard, GraduationCap, Info, LayoutGrid, Menu, Moon, Orbit, ShieldCheck, Sparkles, Sun } from 'lucide-react';
 import MissionLoader from './mission-loader';
 
 const NAV = [
@@ -21,6 +21,9 @@ export default function SponSierraShell({children}:{children:React.ReactNode}) {
   const path=usePathname();
   const [collapsed,setCollapsed]=useState(false);
   const [mobile,setMobile]=useState(false);
+  const [theme,setTheme]=useState<'light'|'dark'>('light');
+  useEffect(()=>{const stored=window.localStorage.getItem('sponsierra-theme');if(stored==='dark')setTheme('dark')},[]);
+  useEffect(()=>{document.documentElement.dataset.ssTheme=theme;window.localStorage.setItem('sponsierra-theme',theme)},[theme]);
   useEffect(()=>{
     const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion || !('IntersectionObserver' in window)) return;
@@ -43,7 +46,6 @@ export default function SponSierraShell({children}:{children:React.ReactNode}) {
       <div className="ss-nav-label">WORKSPACE</div>
       <nav className="ss-nav">{NAV.map(item=><Link key={item.href} href={item.href} onClick={()=>setMobile(false)} title={item.title} className={`ss-nav-item ${path===item.href?'is-active':''}`}><item.icon size={19}/><span>{item.title}</span>{item.href==='/match'&&<i className="ss-nav-new">NEW</i>}</Link>)}</nav>
       <div className="ss-sidebar-bottom">
-        <div className="ss-help-panel"><span><Rocket size={20}/></span><strong>Find your next mission.</strong><p>Discover real engineering support.</p><Link href="/match">Start matching <ArrowRight size={14}/></Link></div>
         <div className="ss-nav-label">SPONSIERRA</div>
         <Link href="/about" title="About SponSierra" onClick={()=>setMobile(false)} className={`ss-nav-item ${path==='/about'?'is-active':''}`}><Info size={19}/><span>About SponSierra</span></Link>
         <Link href="/pricing" title="Pricing plans" onClick={()=>setMobile(false)} className={`ss-nav-item ${path==='/pricing'?'is-active':''}`}><CreditCard size={19}/><span>Pricing</span></Link>
@@ -51,7 +53,7 @@ export default function SponSierraShell({children}:{children:React.ReactNode}) {
       </div>
     </aside>
     <div className="ss-app">
-      <header className="ss-topbar"><button className="ss-mobile-menu" aria-label="Open navigation" onClick={()=>setMobile(true)}><Menu size={21}/></button><div className="ss-top-location"><span className="ss-top-desktop">PLATFORM / </span>{path==='/match'?'SMART MATCH':path==='/profile'?'UNIVERSITY PROFILE':path==='/about'?'ABOUT SPONSIERRA':path==='/pricing'?'PRICING':path==='/sponsors'?'SPONSOR DIRECTORY':path.startsWith('/sponsors/')?'SPONSOR INTELLIGENCE':'DISCOVER'}</div><div className="ss-top-actions"><span className="ss-source-status"><ShieldCheck size={14}/> Source-backed opportunities</span><Link href="/match" className="ss-top-cta">Find my match <ArrowRight size={15}/></Link></div></header>
+      <header className="ss-topbar"><button className="ss-mobile-menu" aria-label="Open navigation" onClick={()=>setMobile(true)}><Menu size={21}/></button><div className="ss-top-location"><span className="ss-top-desktop">PLATFORM / </span>{path==='/match'?'SMART MATCH':path==='/profile'?'UNIVERSITY PROFILE':path==='/about'?'ABOUT SPONSIERRA':path==='/pricing'?'PRICING':path==='/sponsors'?'SPONSOR DIRECTORY':path.startsWith('/sponsors/')?'SPONSOR INTELLIGENCE':'DISCOVER'}</div><Link href="/" className="ss-top-brand" aria-label="SponSierra homepage"><span><Orbit size={18}/></span><strong>Spon<em>Sierra</em></strong></Link><div className="ss-top-actions"><span className="ss-source-status"><ShieldCheck size={14}/> Source-backed opportunities</span><button className="ss-theme-button" onClick={()=>setTheme(v=>v==='light'?'dark':'light')} aria-label={theme==='dark'?'Switch to light mode':'Switch to dark mode'} aria-pressed={theme==='dark'} title={theme==='dark'?'Light mode':'Dark mode'}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}<span>{theme==='dark'?'Light':'Dark'} mode</span></button></div></header>
       <main className="ss-content">{children}</main>
       <footer className="ss-footer"><span>© 2026 SponSierra. Built for ambitious engineering teams.</span><span>Independent directory · Not affiliated with The Ohio State University</span></footer>
     </div>
