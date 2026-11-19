@@ -64,12 +64,12 @@ export default function Marketplace({records,compact=false}:{records:SponsorReco
       <BlueprintScene/>
       <div className="ss-hero-content">
         <h1>Big ideas need<br/><em>the right backing.</em></h1>
-        <p>Find the sponsorship behind your next breakthrough. Explore companies offering the tools, parts, and support to turn your team's boldest ideas into reality.</p>
+        <p>Ohio State engineering organizations: find the sponsorship behind your next breakthrough. Discover U.S.-accessible programs offering the tools, parts, and support your team needs.</p>
         <div className="ss-hero-buttons"><Link href="#opportunities" className="ss-button ss-button-white"><Compass size={17}/> Explore opportunities <ArrowRight size={17}/></Link><Link href="/match" className="ss-button ss-button-glass"><Sparkles size={17}/> Find my sponsor fit <ArrowRight size={17}/></Link></div>
         <div className="ss-hero-foot">
           <div className="ss-hero-metric"><span className="ss-metric-icon"><Building2 size={21}/></span><span><strong>{records.length}</strong><small>Opportunities to explore</small></span></div>
           <div className="ss-hero-metric"><span className="ss-metric-icon"><CheckCircle2 size={21}/></span><span><strong>{current}</strong><small>Current or upcoming</small></span></div>
-          <div className="ss-hero-metric"><span className="ss-metric-icon"><CircleDollarSign size={21}/></span><span><strong>Free</strong><small>For student teams</small></span></div>
+          <div className="ss-hero-metric"><span className="ss-metric-icon"><CircleDollarSign size={21}/></span><span><strong>OSU</strong><small>Ohio State launch</small></span></div>
         </div>
       </div>
     </section>}
@@ -79,7 +79,7 @@ export default function Marketplace({records,compact=false}:{records:SponsorReco
         <div className="ss-category-grid">{CATEGORIES.map((cat,index)=><button data-ss-reveal key={cat.title} onClick={()=>{setSupport(cat.value==='All'?'All support types':cat.value);document.getElementById('opportunities')?.scrollIntoView({behavior:'smooth'})}} className={`ss-category-tile ss-category-${index}`}><span className="ss-category-index">CAPABILITY / 0{index+1}</span><span className="ss-category-icon"><cat.icon size={27}/></span><cat.icon className="ss-category-ghost" size={148} strokeWidth={0.65}/><strong>{cat.title}</strong><small>{cat.desc}</small><span className="ss-category-foot">EXPLORE SUPPORT <ArrowUpRight size={16}/></span></button>)}</div>
       </section>}
       <section className="ss-directory" id="opportunities">
-        <div className="ss-section-head" data-ss-reveal><div><span className="ss-eyebrow">YOUR OPPORTUNITIES</span><h2>{compact?'Sponsor directory':'Find your next breakthrough.'}</h2><p>Search public sponsorship programs. Confirm current eligibility on each company's official site.</p></div></div>
+        <div className="ss-section-head" data-ss-reveal><div><span className="ss-eyebrow">OHIO STATE / UNITED STATES</span><h2>{compact?'Sponsor directory':'Find your next breakthrough.'}</h2><p>Search opportunities for Ohio State organizations. Verify U.S. eligibility and current terms on each company's official website.</p></div></div>
         <div className="ss-search-panel" data-ss-reveal><div className="ss-search-field"><Search size={20}/><input aria-label="Search sponsorships" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search sponsors, tools, companies, or support..." />{query&&<button onClick={()=>setQuery('')} aria-label="Clear search"><X size={17}/></button>}</div>
           <div className="ss-filter-row"><span className="ss-filter-caption"><Filter size={15}/> REFINE</span><SponDropdown label="Engineering discipline" icon={Users} options={TEAMS} value={team} onChange={setTeam}/><SponDropdown label="Type of support" icon={Filter} options={TYPES} value={support} onChange={setSupport}/><label className="ss-archived-toggle"><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/><span>Show archived too</span></label></div>
         </div>
