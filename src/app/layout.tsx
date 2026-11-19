@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import '@fontsource-variable/inter';
 import './globals.css';
+import './student-profile.css';
 import SponSierraShell from '@/components/sponsierra-shell';
 export const metadata: Metadata = {
   title: 'SponSierra | Engineering Your Next Breakthrough',

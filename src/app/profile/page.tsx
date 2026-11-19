@@ -1,2 +1,2 @@
-import UniversityProfile from '@/components/sponsierra-profile';
-export default function Page(){ return <UniversityProfile/>; }
+import StudentProfile from '@/components/student-profile';
+export default function Page(){ return <StudentProfile/>; }
