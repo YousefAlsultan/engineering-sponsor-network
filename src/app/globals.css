@@ -864,3 +864,92 @@ html[data-ss-theme="dark"] .ss-auth-card>p,html[data-ss-theme="dark"] .ss-auth-f
 html[data-ss-theme="dark"] .ss-auth-form>div{background:#202e41;border-color:#445167}
 html[data-ss-theme="dark"] .ss-auth-form input{color:#fff}
 html[data-ss-theme="dark"] .ss-auth-notice,html[data-ss-theme="dark"] .ss-auth-success{background:#332235;border-color:#81435b;color:#f5c8d8}
+
+/* Next iteration: high-contrast blueprint, hero-only brand, and opt-in filters. */
+.ss-hero-name{display:block;margin:0 0 21px;color:#26384b;font-size:clamp(34px,4.4vw,62px);font-weight:950;letter-spacing:-.08em;line-height:1.04;text-shadow:0 2px 0 rgba(255,255,255,.24)}
+.ss-hero-name span{color:#ae1142}
+.ss-hero-name + h1{margin-top:0;font-size:clamp(40px,4.6vw,70px)}
+html:not([data-ss-theme="dark"]) .ss-hero{background:#f2f7fc;color:#1a2736}
+html:not([data-ss-theme="dark"]) .ss-hero-blueprint{background:radial-gradient(ellipse at 79% 41%,#dbeaf6 0%,#e9f0f7 48%,#f8fafc 100%)}
+html:not([data-ss-theme="dark"]) .ss-hero-blueprint svg{filter:brightness(.59) contrast(1.75) saturate(1.1);opacity:.91}
+html:not([data-ss-theme="dark"]) .ss-hero:after{background:linear-gradient(90deg,#f7f9fc 0%,rgba(248,250,253,.99) 33%,rgba(249,251,254,.77) 57%,rgba(237,245,252,.08) 100%)}
+html:not([data-ss-theme="dark"]) .ss-hero-grid{background-image:linear-gradient(rgba(25,67,93,.065) 1px,transparent 1px),linear-gradient(90deg,rgba(25,67,93,.065) 1px,transparent 1px)}
+html:not([data-ss-theme="dark"]) .ss-hero-content>p{color:#3d5368;font-weight:600}
+html[data-ss-theme="dark"] .ss-hero-name{color:#fff}
+html[data-ss-theme="dark"] .ss-hero-name span{color:#ff9ab8}
+.ss-search-top{display:flex;align-items:stretch;gap:12px}
+.ss-search-top>.ss-search-field{min-width:0;flex:1}
+.ss-refine-toggle{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;border:1px solid #d8aebd;border-radius:16px;background:#fff4f7;color:#98133d;padding:0 19px;font-weight:850;font-size:14px;transition:background .25s,transform .25s,box-shadow .25s}
+.ss-refine-toggle:hover,.ss-refine-toggle.is-active{background:#a91542;color:#fff;transform:translateY(-2px);box-shadow:0 9px 25px rgba(169,21,66,.16)}
+.ss-refine-toggle i{position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:#e8b72b;box-shadow:0 0 0 2px #fff}
+.ss-filter-row-open{animation:ss-drop-arrive .24s ease both}
+.ss-clear-filters{border:1px solid #efd1dc;border-radius:14px;background:#fff;color:#8c2344;padding:10px 14px;font-size:13px;font-weight:800}
+.ss-clear-filters:hover{background:#ffe9f0}
+html[data-ss-theme="dark"] .ss-refine-toggle{background:#263349;color:#ffc2d6;border-color:#85445e}
+html[data-ss-theme="dark"] .ss-refine-toggle:hover,html[data-ss-theme="dark"] .ss-refine-toggle.is-active{background:#b31a49;color:#fff}
+html[data-ss-theme="dark"] .ss-clear-filters{background:#263349;color:#ffbed3;border-color:#5c3a50}
+
+/* Founder-selected sidebar concept B + C: blueprint rail x crimson glass. */
+.ss-sidebar{background:radial-gradient(circle at 105% 12%,rgba(255,55,118,.26),transparent 42%),linear-gradient(157deg,#101f32 0%,#2a2437 39%,#721632 100%);border-right:1px solid rgba(222,185,206,.2)}
+.ss-sidebar:before{background-image:linear-gradient(rgba(179,213,240,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(179,213,240,.08) 1px,transparent 1px),radial-gradient(circle at 0 88%,rgba(232,39,93,.28),transparent 47%);background-size:24px 24px,24px 24px,auto;opacity:.8;mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.65))}
+.ss-sidebar .ss-nav-item{background:linear-gradient(120deg,rgba(229,239,255,.1),rgba(220,69,109,.08));border:1px solid rgba(230,233,245,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 8px 18px rgba(7,14,27,.12);backdrop-filter:blur(12px)}
+.ss-sidebar .ss-nav-item:hover{background:linear-gradient(110deg,rgba(184,28,76,.55),rgba(248,128,170,.26));border-color:rgba(255,207,223,.6)}
+.ss-sidebar .ss-nav-item.is-active{background:linear-gradient(120deg,#fcf6fa,#e8e8f3);color:#9b153e;border-color:#fff}
+.ss-sidebar-toggle{width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;border:1px solid rgba(255,239,246,.51);box-shadow:0 0 0 3px rgba(255,255,255,.05),0 7px 23px rgba(0,0,0,.18);background:linear-gradient(140deg,rgba(226,121,154,.24),rgba(255,255,255,.1));transition:transform .3s,background .3s,box-shadow .3s}
+.ss-sidebar-toggle:hover{background:#c71a4b;color:#fff;transform:rotate(-10deg) scale(1.13);box-shadow:0 0 0 5px rgba(224,55,107,.2),0 6px 23px rgba(175,15,67,.4)}
+.ss-collapsed .ss-sidebar-head{width:100%;align-items:center;gap:17px;margin-bottom:45px}
+.ss-collapsed .ss-sidebar-head .ss-brand-symbol{display:grid!important;width:44px;height:44px;border-radius:16px;box-shadow:0 7px 25px rgba(255,255,255,.15)}
+
+/* Sponsor card concept 07: brushed aluminum with charcoal ink. */
+.ss-sponsor-card{--ss-card-accent:#a5163f;position:relative;isolation:isolate;overflow:hidden;border:1px solid #b3c1d0!important;border-radius:17px!important;color:#182433!important;background:linear-gradient(135deg,#f9fcff 0%,#c4d0dd 36%,#f3f6fa 66%,#b1bdcb 100%)!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.8),0 12px 28px rgba(56,69,89,.1)}
+.ss-sponsor-card:before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(110deg,rgba(255,255,255,.16) 0px,rgba(255,255,255,.16) 1px,rgba(0,14,33,.025) 2px,transparent 4px),linear-gradient(130deg,rgba(255,255,255,.45),transparent 44%);opacity:.7}
+.ss-sponsor-card>*{position:relative;z-index:1}
+.ss-sponsor-card:hover{border-color:#9d1240!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.8),0 21px 45px rgba(56,69,89,.23)}
+.ss-sponsor-card .ss-card-company{color:#152234;font-size:19px;font-weight:950}
+.ss-sponsor-card .ss-card-program{color:#46576b;font-size:12px;font-weight:750}
+.ss-sponsor-card .ss-card-copy{color:#263748;font-size:14px;font-weight:550;line-height:1.7}
+.ss-sponsor-card .ss-card-logo{background:linear-gradient(145deg,#fff,#afbfcc)!important;color:#1c2e42!important;border:1px solid #9eafbe!important;box-shadow:inset 0 1px 0 #fff}
+.ss-sponsor-card .ss-bookmark{color:#7d294c;background:rgba(255,255,255,.55);border:1px solid rgba(60,75,95,.22)}
+.ss-sponsor-card .ss-bookmark:hover,.ss-sponsor-card .ss-bookmark.is-saved{background:#b51446;color:#fff;border-color:#b51446}
+.ss-sponsor-card .ss-service-icon,.ss-sponsor-card .ss-service-extra{color:#284257;border:1px solid rgba(39,66,89,.18);background:rgba(255,255,255,.47)}
+.ss-sponsor-card .ss-service-icon:hover,.ss-sponsor-card .ss-service-icon:focus-visible{background:#ad1643;color:#fff}
+.ss-sponsor-card .ss-card-bottom{border-color:rgba(52,73,96,.28)}
+.ss-sponsor-card .ss-card-region{color:#405164}
+.ss-sponsor-card .ss-card-arrow{background:#23364a;color:#fff;border:1px solid #23364a}
+.ss-sponsor-card .ss-card-arrow:hover{background:#ae1543;border-color:#ae1543;color:#fff}
+.ss-sponsor-card .ss-card-status.is-current{background:#e0f4ea;border-color:#a8c5b6;color:#246747}
+.ss-sponsor-card .ss-card-status.is-archived{background:#fff0d9;border-color:#d8b77c;color:#77501d}
+html[data-ss-theme="dark"] .ss-sponsor-card{background:linear-gradient(140deg,#2c3949,#152131 48%,#3b4555 100%)!important;color:#f4f8fc!important;border-color:#66758a!important}
+html[data-ss-theme="dark"] .ss-sponsor-card .ss-card-company{color:#fff}
+html[data-ss-theme="dark"] .ss-sponsor-card .ss-card-program,html[data-ss-theme="dark"] .ss-sponsor-card .ss-card-copy,html[data-ss-theme="dark"] .ss-sponsor-card .ss-card-region{color:#d0deed}
+html[data-ss-theme="dark"] .ss-sponsor-card .ss-service-icon{color:#d8e6f4;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
+
+/* Loader: one looping Earth-to-orbiting-Moon rocket, no mission captions. */
+.ss-ml-earth-moon{background:radial-gradient(ellipse at 70% 29%,#213653 0%,#111c30 49%,#070c17 100%);color:#fff;--ss-ml-time:5.2s}
+.ss-ml-earth-moon .ss-ml-grid{background-image:linear-gradient(rgba(157,192,224,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(157,192,224,.045) 1px,transparent 1px)}
+.ss-ml-earth-moon .ss-ml-loading-label{color:#f2f6fe;font-weight:850;font-size:clamp(22px,3vw,37px);text-shadow:0 3px 20px rgba(0,0,0,.24)}
+.ss-ml-earth-moon .ss-ml-progress{background:rgba(215,229,253,.17)}
+.ss-ml-earth-moon .ss-ml-progress span{background:linear-gradient(90deg,#d62758,#ffadca)}
+.ss-ml-earth-moon .ss-ml-actions button{background:rgba(255,255,255,.1);border:1px solid rgba(229,237,250,.3);color:#e5eaf8}
+.ss-ml-earth-moon .ss-ml-actions button:hover{background:rgba(225,65,113,.3);border-color:#ff9cba;color:#fff}
+.ss-ml-moon-orbit{animation:ss-ml-moon-drift 8s ease-in-out infinite alternate}
+.ss-ml-rocket-flame{animation:ss-ml-flame .22s ease-in-out infinite alternate;transform-origin:-48px 0}
+.ss-ml-stars{animation:ss-ml-twinkle 2.4s ease-in-out infinite alternate}
+.ss-ml-transfer-orbit{animation:ss-ml-dash 7s linear infinite}
+@keyframes ss-ml-moon-drift{0%{transform:translate(-18px,13px)}50%{transform:translate(0,-9px)}100%{transform:translate(21px,12px)}}
+@keyframes ss-ml-flame{from{transform:scaleX(.75);opacity:.65}to{transform:scaleX(1.18);opacity:1}}
+@keyframes ss-ml-dash{to{stroke-dashoffset:-120}}
+
+@media(max-width:680px){
+  .ss-hero-name{font-size:39px;margin-bottom:16px}
+  .ss-hero-name+h1{font-size:43px}
+  html:not([data-ss-theme="dark"]) .ss-hero:after{background:linear-gradient(90deg,rgba(248,250,253,.97),rgba(248,250,253,.82))}
+  .ss-search-top{gap:8px}
+  .ss-refine-toggle{min-width:54px;padding:0 14px}
+  .ss-refine-toggle span{display:none}
+  .ss-search-field input{font-size:14px}
+  .ss-filter-row-open{display:flex;flex-direction:column}
+  .ss-filter-row-open .ss-drop{width:100%;flex:unset}
+  .ss-ml-earth-moon .ss-ml-scene{width:100%;margin:0}
+}
+@media(prefers-reduced-motion:reduce){.ss-ml-moon-orbit,.ss-ml-rocket-flame,.ss-ml-stars,.ss-ml-transfer-orbit{animation:none!important}}

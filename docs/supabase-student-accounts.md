@@ -1,14 +1,14 @@
 # SponSierra — Student Accounts (Milestone 2.1)
 
-The code is prepared, but **no real accounts or Notion sync are live until the founder connects a Supabase project**.
+Supabase project **SponSierra** has been created in `us-east-2` (Ohio), with the account schema, row-level security policies, profile-media bucket, and activity queue applied. The website is configured with the public Supabase URL and publishable key. **Public registration is not launched yet:** the site is still owner-private, email sender/template setup needs testing, and Notion activity sync still needs service-side integration secrets.
 
 ## Complete the Supabase connection
 
-1. Create/select your Supabase project. Do not send the database password or secret keys in chat.
-2. Open Supabase SQL Editor and run `supabase/migrations/20261120000000_student_accounts.sql` once. Check the policies before admitting real users.
+1. ✅ Project created: `vyqrnxmidsrlwvmvzrbo`. Do not share database passwords or secret keys.
+2. ✅ Schema and policies installed on the new project. The SQL file in this repo is the baseline schema, not an instruction to rerun the same `create policy` statements.
 3. In Authentication, enable email OTP and **show `{{ .Token }}` in the email template**, so students receive a code rather than only a link.
 4. Configure custom SMTP (such as Resend or another provider). Supabase's default sender does **not** deliver to arbitrary university/club addresses.
-5. Set website build-time `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Both are public browser values, not database-admin secrets. These must be present when the Next.js static export builds; runtime-only Sites secrets cannot be assumed to affect previously built JS.
+5. ✅ The public URL and publishable key are configured in Sites and compiled as a safe fallback in the frontend. No service role key is present client-side.
 6. Rebuild and redeploy this site, still owner-only while testing. Test two separate accounts, the email verification flow, profile updates, media uploads and logout.
 7. Review the Sites audience before inviting students: the Sites owner-only access gate currently blocks public visitors even if Supabase sign-in works. Do not change audience unintentionally.
 
@@ -35,4 +35,4 @@ This repo includes `supabase/functions/notion-account-sync/index.ts`, a server-o
 
 - Live payments and Stripe webhooks, paid member posting UI, and public student search/profile visibility.
 - A founder admin screen to approve OSU affiliation or team membership.
-- The Supabase schema/function deployment, custom SMTP setup, actual Notion connection, and automated schedule.
+- Custom SMTP setup, email-code template verification, actual Notion connection, and automated sync schedule. The Supabase schema is already deployed.

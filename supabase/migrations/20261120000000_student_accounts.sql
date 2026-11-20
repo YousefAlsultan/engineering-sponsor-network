@@ -48,6 +48,7 @@ create table if not exists public.student_posts (
   updated_at timestamptz not null default now()
 );
 create index if not exists student_posts_recent_idx on public.student_posts (created_at desc);
+create index if not exists student_posts_owner_idx on public.student_posts (user_id);
 
 create table if not exists public.student_activity (
   id bigint generated always as identity primary key,
@@ -68,6 +69,7 @@ create table if not exists public.notion_account_sync_queue (
   attempts integer not null default 0
 );
 create index if not exists notion_account_sync_pending_idx on public.notion_account_sync_queue (queued_at) where processed_at is null;
+create index if not exists notion_account_sync_owner_idx on public.notion_account_sync_queue (user_id);
 
 alter table public.student_profiles enable row level security;
 alter table public.student_affiliations enable row level security;
@@ -113,7 +115,7 @@ create policy "View own activity" on public.student_activity for select
 -- No client write policies on verification, membership, activities, or Notion sync.
 
 create or replace function public.touch_student_profile_timestamp()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = '' as $$
 begin
   new.updated_at = now();
   return new;
@@ -133,6 +135,8 @@ begin
   return new;
 end;
 $$;
+-- Trigger-only SECURITY DEFINER function: never expose direct execution.
+revoke all on function public.create_student_account() from public, anon, authenticated;
 create trigger on_student_auth_created after insert on auth.users
 for each row execute function public.create_student_account();
 
@@ -164,6 +168,7 @@ begin
   return new;
 end;
 $$;
+revoke all on function public.track_student_profile_update() from public, anon, authenticated;
 create trigger on_student_profile_updated after update on public.student_profiles
 for each row execute function public.track_student_profile_update();
 
@@ -175,6 +180,8 @@ values ('student-profile-media','student-profile-media',true,6291456,array['imag
 on conflict (id) do nothing;
 create policy "Students upload own profile media" on storage.objects for insert to authenticated
   with check (bucket_id='student-profile-media' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "Students view own profile media" on storage.objects for select to authenticated
+  using (bucket_id='student-profile-media' and (storage.foldername(name))[1] = (select auth.uid())::text);
 create policy "Students update own profile media" on storage.objects for update to authenticated
   using (bucket_id='student-profile-media' and (storage.foldername(name))[1] = (select auth.uid())::text)
   with check (bucket_id='student-profile-media' and (storage.foldername(name))[1] = (select auth.uid())::text);
