@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BadgeCheck, BookOpen, Camera, Check, ChevronRight, CircleUserRound, GraduationCap, HeartHandshake, ImagePlus, LockKeyhole, MapPin, Pencil, Plus, Save, School, ShieldCheck, Sparkles, Stars, UserRound, Users, X } from 'lucide-react';
+import { getSupabaseBrowserClient } from '@/lib/supabase-browser';
 
 export const STUDENT_PROFILE_KEY = 'sponsierra-student-profile-v1';
 
@@ -43,6 +44,16 @@ const EDIT_FIELDS: { key: keyof StudentProfile; label: string; placeholder: stri
   { key: 'project', label: 'Project spotlight', placeholder: 'A project you are proud of, what it does, and what you contributed', wide: true, multiline: true },
 ];
 
+function fromCloud(row: Record<string, unknown>): StudentProfile {
+  const value = (key:string) => typeof row[key] === 'string' ? row[key] as string : '';
+  return {
+    name:value('display_name'),headline:value('headline'),university:value('university'),organization:value('organization'),
+    major:value('major'),year:value('graduation_year'),location:value('location'),bio:value('bio'),
+    skills:value('skills'),project:value('featured_project'),website:value('portfolio_url'),contact:value('contact_email'),
+    banner:value('banner_url'),avatar:value('avatar_url'),
+  };
+}
+
 async function resizePhoto(file: File, maxSize: number): Promise<string> {
   if (!file.type.startsWith('image/')) throw new Error('Choose a photo (JPG, PNG, or similar).');
   if (file.size > 8 * 1024 * 1024) throw new Error('Please choose a photo smaller than 8 MB.');
@@ -80,6 +91,8 @@ export default function StudentProfile() {
   const [notice, setNotice] = useState('');
   const [visitor, setVisitor] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [accountUserId,setAccountUserId] = useState<string | null>(null);
+  const [saving,setSaving] = useState(false);
   const editRef = useRef<HTMLElement>(null);
   const web = safeUrl(profile.website);
   const skills = useMemo(() => profile.skills.split(',').map(skill => skill.trim()).filter(Boolean).slice(0, 12), [profile.skills]);
@@ -102,11 +115,57 @@ export default function StudentProfile() {
     } catch { setNotice('Your previous preview data could not be loaded.'); }
   }, []);
 
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    let active = true;
+    void supabase.auth.getUser().then(async ({data}) => {
+      if (!active || !data.user) return;
+      const {data:cloudProfile,error} = await supabase.from('student_profiles').select('*').eq('user_id',data.user.id).maybeSingle();
+      if (!active) return;
+      if (error) {setNotice('Account connected, but the profile database is not ready yet.');return;}
+      setAccountUserId(data.user.id);
+      if (cloudProfile) setProfile(fromCloud(cloudProfile));
+      setNotice('Your verified email account is connected. Profile changes will save to your secure database.');
+    });
+    return ()=>{active=false;};
+  },[]);
+
   const setField = (key: keyof StudentProfile, value: string) => {
     setProfile(current => ({ ...current, [key]: value }));
     setSaved(false);
   };
-  const save = () => {
+  const save = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase && accountUserId) {
+      setSaving(true);
+      try {
+        const cloudPhoto = async (photo:string,field:'avatar'|'banner') => {
+          if (!photo.startsWith('data:image/')) return photo;
+          const blob = await (await fetch(photo)).blob();
+          const path = `${accountUserId}/${field}.jpg`;
+          const {error} = await supabase.storage.from('student-profile-media').upload(path,blob,{contentType:'image/jpeg',upsert:true,cacheControl:'3600'});
+          if (error) throw error;
+          const {data} = supabase.storage.from('student-profile-media').getPublicUrl(path);
+          return `${data.publicUrl}?v=${Date.now()}`;
+        };
+        const avatar = await cloudPhoto(profile.avatar,'avatar');
+        const banner = await cloudPhoto(profile.banner,'banner');
+        const {error} = await supabase.from('student_profiles').update({
+          display_name:profile.name,headline:profile.headline,university:profile.university,
+          organization:profile.organization,major:profile.major,graduation_year:profile.year,
+          location:profile.location,bio:profile.bio,skills:profile.skills,featured_project:profile.project,
+          portfolio_url:profile.website,contact_email:profile.contact,avatar_url:avatar,banner_url:banner,
+        }).eq('user_id',accountUserId);
+        if (error) throw error;
+        setProfile({...profile,avatar,banner});
+        setEditing(false);setSaved(true);
+        setNotice('Saved securely to your student account.');
+        window.dispatchEvent(new Event('sponsierra-auth-changed'));
+      } catch (error) {setNotice(error instanceof Error?error.message:'Could not save to your account. Please try again.');}
+      finally {setSaving(false);}
+      return;
+    }
     try {
       localStorage.setItem(STUDENT_PROFILE_KEY, JSON.stringify(profile));
       window.dispatchEvent(new Event('sponsierra-profile-updated'));
@@ -125,7 +184,7 @@ export default function StudentProfile() {
   return <div className="ss-student-page">
     <div className="ss-student-intro" data-ss-reveal>
       <div><span className="ss-eyebrow"><Stars size={15}/> YOUR STUDENT SPACE</span><h1>More than a résumé.<br/><em>Show what moves you.</em></h1><p>Tell your engineering story, highlight your projects, and represent your team.</p></div>
-      <div className="ss-student-preview-label"><ShieldCheck size={17}/> Private profile preview · Saved on this device</div>
+      <div className="ss-student-preview-label"><ShieldCheck size={17}/>{accountUserId?'Verified email account · Cloud profile':'Private profile preview · Saved on this device'}</div>
     </div>
 
     <div className="ss-student-cover" style={profile.banner ? { backgroundImage: `linear-gradient(120deg,rgba(18,13,27,.57),rgba(16,9,21,.14)),url("${profile.banner}")` } : undefined}>
@@ -160,7 +219,7 @@ export default function StudentProfile() {
         <label><ImagePlus size={18}/> Change cover<input type="file" accept="image/*" onChange={event => { void upload(event.target.files?.[0], 'banner'); event.target.value = ''; }}/></label>
       </div>
       <div className="ss-student-editor-fields">{EDIT_FIELDS.map(field => <label className={field.wide ? 'is-wide' : ''} key={field.key}><span>{field.label}</span>{field.multiline ? <textarea rows={4} value={profile[field.key]} placeholder={field.placeholder} onChange={event => setField(field.key, event.target.value)}/> : <input type={field.key === 'contact' ? 'email' : 'text'} value={profile[field.key]} maxLength={field.key === 'bio' ? 600 : 280} placeholder={field.placeholder} onChange={event => setField(field.key, event.target.value)}/>}</label>)}</div>
-      <div className="ss-student-editor-foot"><button className="ss-button ss-button-red" onClick={save}><Save size={17}/> Save student profile</button><span>Your details and photos remain in this browser until real accounts launch.</span></div>
+      <div className="ss-student-editor-foot"><button className="ss-button ss-button-red" onClick={()=>{void save();}} disabled={saving}><Save size={17}/>{saving?'Saving securely…':'Save student profile'}</button><span>{accountUserId?'Your information saves to your private student account. Uploaded profile pictures have publicly accessible URLs.':'Your details and photos remain in this browser until you sign in with a connected account.'}</span></div>
     </section>}
 
     <div className="ss-student-layout">

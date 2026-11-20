@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Building2, CheckCircle2, CircleDollarSign, Compass, Cpu, Factory, Filter, Grid2X2, List, Rocket, Search, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CheckCircle2, Compass, Cpu, Factory, Filter, Grid2X2, List, Rocket, Search, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
 import type { SponsorRecord } from '@/lib/sponsor-model';
 import { asList, asText, isArchived } from '@/lib/sponsor-view';
 import SponsorCard from './sponsierra-card';
@@ -63,13 +63,12 @@ export default function Marketplace({records,compact=false}:{records:SponsorReco
       <div className="ss-hero-grid"/>
       <BlueprintScene/>
       <div className="ss-hero-content">
-        <h1>Big ideas need<br/><em>the right backing.</em></h1>
-        <p>Ohio State engineering organizations: find the sponsorship behind your next breakthrough. Discover U.S.-accessible programs offering the tools, parts, and support your team needs.</p>
+        <h1>Your next breakthrough<br/><em>deserves backing.</em></h1>
+        <p>Find the support your team needs to design, build, compete, and push boundaries.</p>
         <div className="ss-hero-buttons"><Link href="#opportunities" className="ss-button ss-button-white"><Compass size={17}/> Explore opportunities <ArrowRight size={17}/></Link><Link href="/match" className="ss-button ss-button-glass"><Sparkles size={17}/> Find my sponsor fit <ArrowRight size={17}/></Link></div>
         <div className="ss-hero-foot">
-          <div className="ss-hero-metric"><span className="ss-metric-icon"><Building2 size={21}/></span><span><strong>{records.length}</strong><small>Opportunities to explore</small></span></div>
-          <div className="ss-hero-metric"><span className="ss-metric-icon"><CheckCircle2 size={21}/></span><span><strong>{current}</strong><small>Current or upcoming</small></span></div>
-          <div className="ss-hero-metric"><span className="ss-metric-icon"><CircleDollarSign size={21}/></span><span><strong>OSU</strong><small>Ohio State launch</small></span></div>
+          <div className="ss-hero-orb"><strong>{records.length}</strong><small>Opportunities<br/>to explore</small></div>
+          <div className="ss-hero-orb"><strong>{current}</strong><small>Current or<br/>upcoming</small></div>
         </div>
       </div>
     </section>}
