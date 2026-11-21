@@ -31,11 +31,14 @@ export default function AccountPage() {
     const supabase = getSupabaseBrowserClient();
     if (!supabase || busy) return;
     setBusy(true);setMessage('');
-    const { error } = await supabase.auth.signInWithOtp({email:email.trim(),options:{shouldCreateUser:true}});
+    const { error } = await supabase.auth.signInWithOtp({email:email.trim(),options:{
+      shouldCreateUser:true,
+      emailRedirectTo:'https://engineering-sponsor-network-yousef-preview.yousefalsultan.chatgpt.site/account',
+    }});
     setBusy(false);
     if (error) { setMessage(error.message); return; }
     setCodeSent(true);
-    setMessage('Check your inbox for your sign-in code. It may take a minute.');
+    setMessage('Check your inbox for a sign-in link or code. Open the link in your browser, or enter a numeric code below if your email includes one.');
   };
 
   const verifyCode = async (event:FormEvent<HTMLFormElement>) => {
