@@ -18,3 +18,9 @@ The /card-designs route previews four alternatives without replacing the directo
 The selected Quiet split / Guided review concept is implemented as Experience → Details → Review. A feedback type is required, then a trimmed title of at least three characters and message of at least ten characters. No submit control is rendered on the first two steps. Back retains answers; only the final review step permits a signed-in submission. The existing RPC and Notion sync remain in use.
 
 Browser checks passed for disabled incomplete steps, review content, Back retention and no premature submit control. Header theme and sign-in controls both measure 116×40 on desktop and 104×40 at a 390-pixel mobile viewport, with no horizontal overflow. TypeScript, production build and six public-data/application tests passed.
+
+## Cloud and submission guidance
+
+The decorative ring is replaced with a cloud. Sign-in guidance appears before the first question when signed out. Incomplete steps show actionable errors instead of inert disabled controls. The review step requires explicit review confirmation, and sending revalidates the account with Supabase immediately before the RPC. A missing or expired session is reported without clearing the answers. User-facing Notion references are removed; the existing private sync continues unchanged.
+
+Verified in browser: empty category explanation, missing-title explanation, signed-out final review explanation, review checkbox, cloud element, and absence of visible Notion references. TypeScript/build and the six existing data/application checks pass.
