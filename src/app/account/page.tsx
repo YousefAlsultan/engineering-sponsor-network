@@ -67,9 +67,15 @@ export default function AccountPage() {
         <label htmlFor="ss-auth-email">Email address</label>
         <div><Mail size={19}/><input id="ss-auth-email" type="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@yourteam.org" autoComplete="email" maxLength={320} required/></div>
         <button type="submit" disabled={busy}>{busy?'Sending code…':'Continue with email'}</button>
+        <button type="button" className="ss-auth-secondary" disabled={busy} onClick={event=>{
+          const form=event.currentTarget.form;
+          if(!form?.reportValidity())return;
+          setCodeSent(true);setMessage('Enter your existing one-time code. No new email has been requested.');
+        }}>I already have a code</button>
         <small>No specific email domain is required. OSU affiliation and organization membership are checked separately.</small>
       </form>
       : <form onSubmit={verifyCode} className="ss-auth-form">
+        <p>Signing in as {email.trim()}</p>
         <label htmlFor="ss-auth-code">Enter your email code</label>
         <div><KeyRound size={19}/><input id="ss-auth-code" type="text" value={code} onChange={event=>setCode(event.target.value.replace(/[^0-9]/g,'').slice(0,8))} inputMode="numeric" pattern="[0-9]{6,8}" minLength={6} maxLength={8} autoComplete="one-time-code" placeholder="6-digit code" required/></div>
         <button type="submit" disabled={busy}>{busy?'Verifying…':'Verify and open my profile'}</button>
