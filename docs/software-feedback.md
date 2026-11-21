@@ -12,3 +12,9 @@ Authentication: private secret in Supabase Vault, sponsierra_notion_sync_secret.
 Verified: RPC accepts a valid submission, duplicate UUID retries return one record, unauthenticated submission fails, another account cannot read feedback, and the labeled connection verification test reached Notion with HTTP 200. This integration test is retained as a clearly labeled tracker record.
 
 The /card-designs route previews four alternatives without replacing the directory card design: A Clean accent, B Soft header, C Editorial, D Midnight. Sponsor details omit the decorative introduction, mission quote and Keep exploring block. Signed-out account navigation explicitly says Sign in.
+
+## Guided feedback update
+
+The selected Quiet split / Guided review concept is implemented as Experience → Details → Review. A feedback type is required, then a trimmed title of at least three characters and message of at least ten characters. No submit control is rendered on the first two steps. Back retains answers; only the final review step permits a signed-in submission. The existing RPC and Notion sync remain in use.
+
+Browser checks passed for disabled incomplete steps, review content, Back retention and no premature submit control. Header theme and sign-in controls both measure 116×40 on desktop and 104×40 at a 390-pixel mobile viewport, with no horizontal overflow. TypeScript, production build and six public-data/application tests passed.
