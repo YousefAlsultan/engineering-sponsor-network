@@ -56,3 +56,11 @@ html[data-ss-theme=dark] .ss-guided-cloud{fill:#4a293f;color:#d68aa7}html[data-s
 html[data-ss-theme=dark] .ss-feedback-cloud-scene{--cloud-top:#d8ccdf;--cloud-bottom:#a68aa8}html[data-ss-theme=dark] .ss-cloud-back{background:#8c718d}html[data-ss-theme=dark] .ss-cloud-back:before,html[data-ss-theme=dark] .ss-cloud-back:after{background:#8c718d}
 @media(max-width:1050px){.ss-feedback-cloud-scene{position:absolute;right:12px;bottom:8px;width:120px;height:88px;margin:0}.ss-feedback-cloud-art{transform:scale(.48);transform-origin:top left}}
 @media(prefers-reduced-motion:reduce){.ss-feedback-cloud-art span{animation:none!important}}
+
+/* Account-owned sponsor shortlist */
+.ss-save-notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:1000;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100vw - 32px);padding:18px 20px;border:1px solid #edc6d3;border-radius:16px;background:var(--ss-surface,#fff);color:var(--ss-ink,#302633);box-shadow:0 12px 45px #38102224;font-size:15px;line-height:1.5}
+.ss-save-notice a{color:#bd0b40;font-weight:750;white-space:nowrap;text-decoration:underline}
+.ss-save-notice button{flex-shrink:0;background:transparent;border:0;padding:5px;color:inherit;cursor:pointer}
+.ss-bookmark:disabled{opacity:.55;cursor:wait}
+[data-ss-theme=dark] .ss-save-notice{background:#291f2b;color:#fff;border-color:#674050}
+@media(max-width:680px){.ss-save-notice{bottom:14px;width:calc(100vw - 28px);gap:10px;flex-wrap:wrap}.ss-save-notice span{flex:1 1 75%}}

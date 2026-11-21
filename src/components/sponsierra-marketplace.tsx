@@ -7,6 +7,7 @@ import type { SponsorRecord } from '@/lib/sponsor-model';
 import { asList, asText, isArchived } from '@/lib/sponsor-view';
 import SponsorCard from './sponsierra-card';
 import SponDropdown from './sponsierra-dropdown';
+import { useSavedSponsors } from './saved-sponsors-provider';
 
 const CATEGORIES = [
   {title:'Manufacturing',desc:'Turn concepts into real hardware.',icon:Factory,value:'Manufacturing'},
@@ -34,7 +35,7 @@ function BlueprintScene(){return <div className="ss-hero-blueprint" aria-hidden=
   <circle className="ss-blueprint-beacon" cx="765" cy="190" r="5" fill="#ff6389"/><circle cx="420" cy="474" r="3" fill="#bbecf8"/>
   </svg><div className="ss-blueprint-scanner"/></div>}
 
-export default function Marketplace({records,compact=false}:{records:SponsorRecord[];compact?:boolean}) {
+export default function Marketplace({records,compact=false,savedOnly=false}:{records:SponsorRecord[];compact?:boolean;savedOnly?:boolean}) {
   const heroRef=useRef<HTMLElement>(null);
   const [query,setQuery]=useState('');
   const [team,setTeam]=useState('');
@@ -42,22 +43,20 @@ export default function Marketplace({records,compact=false}:{records:SponsorReco
   const [refining,setRefining]=useState(false);
   const [view,setView]=useState<'grid'|'list'>('grid');
   const [archived,setArchived]=useState(false);
-  const [saved,setSaved]=useState<string[]>([]);
-  useEffect(()=>{try{setSaved(JSON.parse(window.localStorage.getItem('sponsierra-saved')||'[]'))}catch{}},[]);
+  const {saved,ready,userId,loadError,retry}=useSavedSponsors();
   useEffect(()=>{
     if(compact||window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let frame=0;
     const update=()=>{window.cancelAnimationFrame(frame);frame=window.requestAnimationFrame(()=>{const hero=heroRef.current;if(!hero)return;const rect=hero.getBoundingClientRect();const travel=Math.max(0,Math.min(1,-rect.top/Math.max(1,rect.height)));hero.style.setProperty('--ss-blueprint-shift',`${Math.round(travel*92)}px`);hero.style.setProperty('--ss-blueprint-turn',`${Math.round(travel*16)}deg`)})};
     window.addEventListener('scroll',update,{passive:true});update();return ()=>{window.removeEventListener('scroll',update);window.cancelAnimationFrame(frame)};
   },[compact]);
-  const toggleSave=(id:string)=>setSaved(old=>{const next=old.includes(id)?old.filter(v=>v!==id):[...old,id];window.localStorage.setItem('sponsierra-saved',JSON.stringify(next));return next});
   const filtered=useMemo(()=>records.filter(r=>{
     const f=r.fields; const hay=[asText(f['Company Name']),asText(f['Sponsorship Program Name']),asText(f['Public Summary']),asText(f['What They Provide'])].join(' ').toLowerCase();
-    return (!query||hay.includes(query.trim().toLowerCase()))
+    return (!savedOnly||saved.includes(r.id)) && (!query||hay.includes(query.trim().toLowerCase()))
       && (!team||asList(f['Engineering Team Types']).some(t=>t===team||t==='All Engineering Teams'))
       && (!support||asList(f['Sponsorship Type']).includes(support))
-      && (archived||!isArchived(r));
-  }),[records,query,team,support,archived]);
+      && (savedOnly||archived||!isArchived(r));
+  }),[records,query,team,support,archived,savedOnly,saved]);
   const current=records.filter(r=>!isArchived(r)).length;
   return <div className="ss-marketplace">
     {!compact&&<section className="ss-hero" ref={heroRef}>
@@ -80,12 +79,14 @@ export default function Marketplace({records,compact=false}:{records:SponsorReco
         <div className="ss-category-grid">{CATEGORIES.map((cat,index)=><button data-ss-reveal key={cat.title} onClick={()=>{setSupport(cat.value==='All'?'':cat.value);setRefining(true);document.getElementById('opportunities')?.scrollIntoView({behavior:'smooth'})}} className={`ss-category-tile ss-category-${index}`}><span className="ss-category-index">CAPABILITY / 0{index+1}</span><span className="ss-category-icon"><cat.icon size={27}/></span><cat.icon className="ss-category-ghost" size={148} strokeWidth={0.65}/><strong>{cat.title}</strong><small>{cat.desc}</small><span className="ss-category-foot">EXPLORE SUPPORT <ArrowUpRight size={16}/></span></button>)}</div>
       </section>}
       <section className="ss-directory" id="opportunities">
-        <div className="ss-section-head" data-ss-reveal><div><span className="ss-eyebrow">OHIO STATE / UNITED STATES</span><h2>{compact?'Sponsor directory':'Find your next breakthrough.'}</h2><p>Search opportunities for Ohio State organizations. Verify U.S. eligibility and current terms on each company's official website.</p></div></div>
+        <div className="ss-section-head" data-ss-reveal><div><span className="ss-eyebrow">OHIO STATE / UNITED STATES</span><h2>{savedOnly?'Saved sponsors':compact?'Sponsor directory':'Find your next breakthrough.'}</h2><p>{savedOnly?'Your personal shortlist, saved to your account. Review current terms before applying.':"Search opportunities for Ohio State organizations. Verify U.S. eligibility and current terms on each company's official website."}</p></div></div>
+        {savedOnly&&(!ready||!userId||loadError)?<div className="ss-empty-state">{!ready?<><h3>Loading your saved sponsors…</h3></>:!userId?<><h3>Sign in to see your saved sponsors</h3><p>Your shortlist belongs to your account and follows you across devices.</p><Link href="/account" className="ss-button ss-button-red">Sign in</Link></>:<><h3>We couldn’t load your saved sponsors</h3><p>Check your connection and try again. Your saved list has not been changed.</p><button onClick={retry}>Try again</button></>}</div>:<>
         <div className="ss-search-panel" data-ss-reveal><div className="ss-search-top"><div className="ss-search-field"><Search size={20}/><input aria-label="Search sponsorships" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search sponsors, tools, companies, or support..." />{query&&<button onClick={()=>setQuery('')} aria-label="Clear search"><X size={17}/></button>}</div><button type="button" className={`ss-refine-toggle ${refining?'is-active':''}`} aria-label="Refine sponsor results" aria-expanded={refining} aria-controls="ss-refine-options" onClick={()=>setRefining(v=>!v)}><Filter size={21}/><span>Refine</span>{(team||support||archived)&&<i aria-label="Filters active"/>}</button></div>
           {refining&&<div id="ss-refine-options" className="ss-filter-row ss-filter-row-open"><SponDropdown label="Engineering discipline" icon={Users} options={TEAMS} value={team} onChange={setTeam}/><SponDropdown label="Type of support" icon={Filter} options={TYPES} value={support} onChange={setSupport}/><label className="ss-archived-toggle"><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/><span>Show archived too</span></label><button type="button" className="ss-clear-filters" onClick={()=>{setTeam('');setSupport('');setArchived(false)}}>Clear filters</button></div>}
         </div>
         <div className="ss-results-bar"><div><strong>{filtered.length} opportunities</strong><span> · curated for engineering teams</span></div><div className="ss-view-toggle" role="group" aria-label="Card view"><button className={view==='grid'?'is-selected':''} onClick={()=>setView('grid')} aria-label="Grid view" aria-pressed={view==='grid'}><Grid2X2 size={17}/></button><button className={view==='list'?'is-selected':''} onClick={()=>setView('list')} aria-label="List view" aria-pressed={view==='list'}><List size={17}/></button></div></div>
-        {filtered.length?<div className={`ss-sponsor-grid ${view==='list'?'ss-sponsor-grid-list':''}`}>{filtered.map(r=><SponsorCard key={r.id} record={r} view={view} saved={saved.includes(r.id)} onSave={toggleSave}/>)}</div>:<div className="ss-empty-state"><Search size={33}/><h3>No matches for those filters</h3><p>Try a different team type, resource, or keyword.</p><button onClick={()=>{setQuery('');setTeam('');setSupport('');setArchived(false)}}>Reset filters</button></div>}
+        {filtered.length?<div className={`ss-sponsor-grid ${view==='list'?'ss-sponsor-grid-list':''}`}>{filtered.map(r=><SponsorCard key={r.id} record={r} view={view}/>)}</div>:<div className="ss-empty-state"><Search size={33}/><h3>{savedOnly&&!saved.length?"Your shortlist starts here":"No matches for those filters"}</h3><p>{savedOnly&&!saved.length?"Save sponsors using the heart on any card. They’ll appear here when you return.":"Try a different team type, resource, or keyword."}</p>{savedOnly&&!saved.length?<Link href="/sponsors" className="ss-button ss-button-red">Explore sponsors</Link>:<button onClick={()=>{setQuery('');setTeam('');setSupport('');setArchived(false)}}>Reset filters</button>}</div>}
+        </>}
       </section>
       <section className="ss-bottom-cta" data-ss-reveal><div><span className="ss-eyebrow ss-eyebrow-light">BUILD SOMETHING REMARKABLE</span><h2>Your team deserves to be seen.</h2><p>Create a team profile, showcase your work, and get ready to connect with future partners.</p></div><Link href="/profile" className="ss-button ss-button-white">Build your team profile <ArrowRight size={18}/></Link></section>
       <section className="ss-trust-line"><span><ShieldCheck size={17}/> Sponsor information is sourced from publicly available programs.</span><span><CheckCircle2 size={17}/> A source check does not mean a company partnership or guarantee funding.</span></section>
