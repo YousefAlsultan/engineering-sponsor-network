@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import Link from 'next/link';
-import {Check,CheckCircle2,Cloud,Lightbulb,LockKeyhole,MessageSquare,Wrench} from 'lucide-react';
+import {Check,CheckCircle2,Lightbulb,LockKeyhole,MessageSquare,Wrench} from 'lucide-react';
 import {getSupabaseBrowserClient} from '@/lib/supabase-browser';
 
 const TYPES=[{value:'Suggestion',label:'An idea',hint:'Something we could improve',icon:Lightbulb},{value:'Bug report',label:'A problem',hint:'Something isn’t working',icon:Wrench},{value:'Other',label:'Something else',hint:'A thought or a question',icon:MessageSquare}];
@@ -30,7 +30,7 @@ export default function GuidedFeedback(){
   finally{setBusy(false);}
  };
  return <section className="ss-guided-feedback"><div className="ss-guided-window">
-  <aside className="ss-guided-intro"><span className="ss-eyebrow">SPONSIERRA / FEEDBACK</span><h1>Your ideas.<br/>Our next chapter.</h1><p>A thoughtful space for the ideas that make building easier.</p><Cloud className="ss-guided-cloud" aria-hidden="true" strokeWidth={1}/><small>Built with student teams.</small></aside>
+  <aside className="ss-guided-intro"><span className="ss-eyebrow">SPONSIERRA / FEEDBACK</span><h1>Your ideas.<br/>Our next chapter.</h1><p>A thoughtful space for the ideas that make building easier.</p><div className="ss-feedback-cloud-scene" aria-hidden="true"><div className="ss-feedback-cloud-art"><span className="ss-cloud-shadow"/><span className="ss-cloud-back"/><span className="ss-cloud-front"/><span className="ss-cloud-breeze ss-cloud-breeze-one"/><span className="ss-cloud-breeze ss-cloud-breeze-two"/></div></div></aside>
   <div className="ss-guided-content">{sent?<section className="ss-guided-thanks" role="status"><CheckCircle2 size={38}/><h2 tabIndex={-1} ref={heading}>Thanks for leaving your mark.</h2><p>Your feedback has been sent. Thanks for helping us improve.</p><button className="ss-button ss-button-outline" onClick={()=>{setSent(false);setStep(0);setCategory('');setTitle('');setMessage('');setReviewed(false);submission.current=null;}}>Share another thought</button></section>:<>
    {!ready?<p className="ss-guided-auth-note" role="status">Checking your sign-in status…</p>:!signedIn?<div className="ss-guided-auth-note" role="status"><p>You’re not signed in. You can answer the questions, but you must sign in and review your feedback before it can be sent.</p><Link href="/account" target="_blank">Sign in in another tab</Link></div>:null}
    <ol className="ss-guided-steps" aria-label="Feedback progress">{['Experience','Details','Review'].map((label,index)=><li key={label} aria-current={step===index?'step':undefined} className={step>=index?'is-current':''}><span>{step>index?<Check size={13}/>:index+1}</span>{label}</li>)}</ol>

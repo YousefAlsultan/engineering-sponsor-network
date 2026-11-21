@@ -41,3 +41,18 @@ html[data-ss-theme=dark] .ss-guided-window{background:#192334;border-color:#3441
 .ss-guided-form .ss-guided-error{padding:14px 16px;background:#fff0f4;border:1px solid #edb7c7;border-radius:10px;font-size:.875rem;line-height:1.65}
 html[data-ss-theme=dark] .ss-guided-cloud{fill:#4a293f;color:#d68aa7}html[data-ss-theme=dark] .ss-guided-auth-note{background:#2d2233;color:#ddc8d5;border-color:#6a4057}html[data-ss-theme=dark] .ss-guided-auth-note a{color:#f3b0ca}html[data-ss-theme=dark] .ss-guided-form .ss-guided-error{background:#422337;color:#ffc0d6!important;border-color:#995573}
 @media(max-width:1050px){.ss-guided-cloud{width:112px;height:76px;margin:15px 0 0}.ss-guided-intro{position:relative}.ss-guided-cloud{position:absolute;right:25px;bottom:18px;opacity:.65}.ss-guided-intro p{padding-right:90px}}
+/* Soft layered clouds with slow, independent drifting. */
+.ss-feedback-cloud-scene{--cloud-top:#fff;--cloud-bottom:#f4dce7;position:relative;width:250px;height:175px;margin:30px 0 5px;isolation:isolate;pointer-events:none}
+.ss-feedback-cloud-art{position:absolute;inset:0;width:250px;height:175px}
+.ss-cloud-front{position:absolute;left:20px;top:84px;width:180px;height:62px;border-radius:50px;background:linear-gradient(175deg,var(--cloud-top) 30%,var(--cloud-bottom));filter:drop-shadow(0 12px 14px #a72a5116);animation:ss-cloud-front-drift 6s ease-in-out infinite}
+.ss-cloud-front:before,.ss-cloud-front:after{content:'';position:absolute;background:var(--cloud-top);border-radius:50%}.ss-cloud-front:before{width:94px;height:94px;left:61px;top:-48px}.ss-cloud-front:after{width:67px;height:67px;left:14px;top:-28px}
+.ss-cloud-back{position:absolute;left:138px;top:52px;width:100px;height:35px;border-radius:40px;background:linear-gradient(175deg,#fff3f7,#ecd4e0);filter:drop-shadow(0 7px 9px #9b174b0b);animation:ss-cloud-back-drift 8s ease-in-out infinite;opacity:.8}.ss-cloud-back:before,.ss-cloud-back:after{content:'';position:absolute;background:#fff3f7;border-radius:50%}.ss-cloud-back:before{width:49px;height:49px;left:35px;top:-24px}.ss-cloud-back:after{width:35px;height:35px;left:10px;top:-14px}
+.ss-cloud-shadow{position:absolute;left:37px;top:157px;width:150px;height:15px;border-radius:50%;background:radial-gradient(ellipse,#ad3d6120,transparent 70%);animation:ss-cloud-shadow-breathe 6s ease-in-out infinite}
+.ss-cloud-breeze{position:absolute;width:24px;height:2px;border-radius:2px;background:#d699af;opacity:.45;animation:ss-cloud-breeze-drift 7s ease-in-out infinite}.ss-cloud-breeze-one{left:3px;top:65px}.ss-cloud-breeze-two{right:5px;top:116px;width:17px;animation-delay:-3s}
+@keyframes ss-cloud-front-drift{0%,100%{transform:translate(0,0)}50%{transform:translate(7px,-10px)}}
+@keyframes ss-cloud-back-drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-7px,6px)}}
+@keyframes ss-cloud-shadow-breathe{0%,100%{transform:scaleX(1);opacity:.8}50%{transform:scaleX(.85);opacity:.4}}
+@keyframes ss-cloud-breeze-drift{0%,100%{transform:translateX(0);opacity:.2}50%{transform:translateX(8px);opacity:.55}}
+html[data-ss-theme=dark] .ss-feedback-cloud-scene{--cloud-top:#d8ccdf;--cloud-bottom:#a68aa8}html[data-ss-theme=dark] .ss-cloud-back{background:#8c718d}html[data-ss-theme=dark] .ss-cloud-back:before,html[data-ss-theme=dark] .ss-cloud-back:after{background:#8c718d}
+@media(max-width:1050px){.ss-feedback-cloud-scene{position:absolute;right:12px;bottom:8px;width:120px;height:88px;margin:0}.ss-feedback-cloud-art{transform:scale(.48);transform-origin:top left}}
+@media(prefers-reduced-motion:reduce){.ss-feedback-cloud-art span{animation:none!important}}
