@@ -1,2 +1,3 @@
 import StudentProfile from '@/components/student-profile';
-export default function Page(){ return <StudentProfile/>; }
+import AccountRequired from '@/components/account-required';
+export default function Page(){ return <AccountRequired><StudentProfile/></AccountRequired>; }

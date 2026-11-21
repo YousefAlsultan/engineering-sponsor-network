@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Compass, CreditCard, GraduationCap, Info, LayoutGrid, Menu, Moon, Orbit, Sparkles, Sun } from 'lucide-react';
-import RocketMoonLoader from './rocket-moon-loader';
 import StudentAvatarMenu from './student-avatar-menu';
 
 const NAV = [
@@ -40,10 +39,8 @@ export default function SponSierraShell({children}:{children:React.ReactNode}) {
     return ()=>observer.disconnect();
   },[path]);
   return <div className={`ss-shell ${collapsed?'ss-collapsed':''}`}>
-    <RocketMoonLoader/>
     <div className={`ss-mobile-shade ${mobile?'is-open':''}`} onClick={()=>setMobile(false)}/>
     <aside className={`ss-sidebar ${mobile?'ss-mobile-open':''}`}>
-      <div className="ss-sidebar-ambience" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
       <div className="ss-sidebar-head"><Link href="/" aria-label="SponSierra home" onClick={()=>setMobile(false)}><Brand small={collapsed}/></Link><button className="ss-sidebar-toggle" onClick={()=>setCollapsed(!collapsed)} aria-label={collapsed?'Expand navigation':'Collapse navigation'}>{collapsed?<ChevronRight size={17}/>:<ChevronLeft size={17}/>}</button></div>
       <div className="ss-nav-label">WORKSPACE</div>
       <nav className="ss-nav">{NAV.map(item=><Link key={item.href} href={item.href} onClick={()=>setMobile(false)} title={item.title} className={`ss-nav-item ${path===item.href?'is-active':''}`}><item.icon size={19}/><span>{item.title}</span>{item.href==='/match'&&<i className="ss-nav-new">NEW</i>}</Link>)}</nav>

@@ -101,21 +101,6 @@ export default function StudentProfile() {
   const percent = Math.round(complete / 6 * 100);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STUDENT_PROFILE_KEY);
-      if (stored) {
-        setProfile({ ...DEFAULT, ...JSON.parse(stored) });
-      } else {
-        const previous = localStorage.getItem('sponsierra-profile-demo');
-        if (previous) {
-          const older = JSON.parse(previous);
-          setProfile({ ...DEFAULT, university: older.university || DEFAULT.university, organization: older.team === 'Your engineering organization' ? '' : older.team || '', major: older.discipline || '', bio: older.about || '', location: older.location || DEFAULT.location, website: older.website || '', contact: older.contact || '', avatar: older.avatar || '', banner: older.banner || '', project: older.achievements || '' });
-        }
-      }
-    } catch { setNotice('Your previous preview data could not be loaded.'); }
-  }, []);
-
-  useEffect(() => {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     let active = true;
@@ -156,7 +141,7 @@ export default function StudentProfile() {
           organization:profile.organization,major:profile.major,graduation_year:profile.year,
           location:profile.location,bio:profile.bio,skills:profile.skills,featured_project:profile.project,
           portfolio_url:profile.website,contact_email:profile.contact,avatar_url:avatar,banner_url:banner,
-        }).eq('user_id',accountUserId);
+        }).eq('user_id',accountUserId).select('user_id').single();
         if (error) throw error;
         setProfile({...profile,avatar,banner});
         setEditing(false);setSaved(true);
@@ -166,13 +151,7 @@ export default function StudentProfile() {
       finally {setSaving(false);}
       return;
     }
-    try {
-      localStorage.setItem(STUDENT_PROFILE_KEY, JSON.stringify(profile));
-      window.dispatchEvent(new Event('sponsierra-profile-updated'));
-      setEditing(false);
-      setSaved(true);
-      setNotice('Saved on this device. Shared student accounts are the next milestone.');
-    } catch { setNotice('Your browser is out of storage. Try smaller photos.'); }
+    setNotice('Please sign in before saving your profile.');
   };
   const upload = async (file: File | undefined, field: 'banner' | 'avatar') => {
     if (!file) return;

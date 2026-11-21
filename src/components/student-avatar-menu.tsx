@@ -14,22 +14,6 @@ export default function StudentAvatarMenu() {
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const reload = () => {
-      try {
-        const data = localStorage.getItem('sponsierra-student-profile-v1');
-        if (data) { setPerson(JSON.parse(data)); return; }
-        const old = localStorage.getItem('sponsierra-profile-demo');
-        if (old) { setPerson(JSON.parse(old)); return; }
-      } catch { /* invalid preview data simply uses the default avatar */ }
-      setPerson({});
-    };
-    reload();
-    window.addEventListener('storage', reload);
-    window.addEventListener('sponsierra-profile-updated', reload);
-    return () => { window.removeEventListener('storage', reload); window.removeEventListener('sponsierra-profile-updated', reload); };
-  }, []);
-
-  useEffect(() => {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     let active = true;
@@ -41,7 +25,7 @@ export default function StudentAvatarMenu() {
       if (active) setPerson({name:data?.display_name || 'Student account',university:data?.university || 'The Ohio State University',avatar:data?.avatar_url || ''});
     };
     void supabase.auth.getUser().then(({data})=>refresh(data.user?.id));
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{void refresh(session?.user?.id);});
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{void refresh(session?.user?.id);},0);});
     const onProfileUpdated=()=>{void supabase.auth.getUser().then(({data})=>refresh(data.user?.id));};
     window.addEventListener('sponsierra-auth-changed',onProfileUpdated);
     return ()=>{active=false;subscription.unsubscribe();window.removeEventListener('sponsierra-auth-changed',onProfileUpdated);};
@@ -71,7 +55,7 @@ export default function StudentAvatarMenu() {
     </button>
     {open && <div className="ss-account-popover" role="menu">
       <div className="ss-account-popover-head"><span className="ss-account-mini-avatar">{person.avatar ? <img src={person.avatar} alt=""/> : <CircleUserRound size={24}/>}</span><div><strong>{person.name || 'Student profile'}</strong><small>{person.university || 'Ohio State pilot · Preview'}</small></div></div>
-      <span className="ss-account-preview-caption"><LockKeyhole size={13}/>{signedIn?'Signed in securely':isSupabaseConfigured?'Preview profile · Sign in to save online':'Cloud accounts are being connected'}</span>
+      <span className="ss-account-preview-caption"><LockKeyhole size={13}/>{signedIn?'Signed in securely':isSupabaseConfigured?'Sign in to access your profile':'Cloud accounts are being connected'}</span>
       {!signedIn && <Link role="menuitem" href="/account" onClick={()=>setOpen(false)}><LogIn size={18}/> Sign in / Create account</Link>}
       <Link role="menuitem" href="/profile" onClick={() => setOpen(false)}><UserRound size={18}/> My student profile</Link>
       <Link role="menuitem" href="/settings" onClick={() => setOpen(false)}><Settings2 size={18}/> Profile settings</Link>
