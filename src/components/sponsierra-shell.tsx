@@ -16,7 +16,7 @@ const NAV = [
 ];
 
 function Brand({small=false}: {small?:boolean}) {
-  return <span className="ss-brand"><span className="ss-brand-symbol"><Orbit size={small?18:21} strokeWidth={2.2}/></span>{!small&&<span>Spon<span className="ss-brand-accent">Sierra</span><small>ENGINEERING YOUR NEXT BREAKTHROUGH</small></span>}</span>;
+  return <span className="ss-brand"><span className="ss-brand-symbol"><Orbit size={small?18:21} strokeWidth={2.2}/></span>{!small&&<span>Spon<span className="ss-brand-accent">Sierra</span></span>}</span>;
 }
 
 export default function SponSierraShell({children}:{children:React.ReactNode}) {

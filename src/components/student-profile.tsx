@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BadgeCheck, BookOpen, Camera, Check, ChevronRight, CircleUserRound, GraduationCap, HeartHandshake, ImagePlus, LockKeyhole, MapPin, Pencil, Plus, Save, School, ShieldCheck, Sparkles, Stars, UserRound, Users, X } from 'lucide-react';
+import StudentUpdates from './student-updates';
 import { getSupabaseBrowserClient } from '@/lib/supabase-browser';
 
 export const STUDENT_PROFILE_KEY = 'sponsierra-student-profile-v1';
@@ -24,22 +25,22 @@ type StudentProfile = {
 };
 
 const DEFAULT: StudentProfile = {
-  name: '', headline: '', university: 'The Ohio State University', organization: '',
-  major: '', year: '', location: 'Columbus, Ohio, USA', bio: '', skills: '',
+  name: '', headline: '', university: '', organization: '',
+  major: '', year: '', location: '', bio: '', skills: '',
   project: '', website: '', contact: '', banner: '', avatar: '',
 };
 
 const EDIT_FIELDS: { key: keyof StudentProfile; label: string; placeholder: string; wide?: boolean; multiline?: boolean }[] = [
   { key: 'name', label: 'Your name', placeholder: 'Name as you want others to see it' },
   { key: 'headline', label: 'Your headline', placeholder: 'Aerospace student · Building what is next', wide: true },
-  { key: 'university', label: 'University', placeholder: 'The Ohio State University' },
-  { key: 'organization', label: 'Engineering organization / team', placeholder: 'Buckeye Rocketry, Formula Buckeyes…' },
+  { key: 'university', label: 'University', placeholder: 'Your university' },
+  { key: 'organization', label: 'Engineering organization / team', placeholder: 'Your engineering team or organization' },
   { key: 'major', label: 'Major or field', placeholder: 'Aerospace Engineering' },
   { key: 'year', label: 'Class / graduation year', placeholder: 'Class of 2028' },
-  { key: 'location', label: 'Location', placeholder: 'Columbus, Ohio, USA' },
+  { key: 'location', label: 'Location', placeholder: 'City, region, country' },
   { key: 'contact', label: 'Contact email (optional)', placeholder: 'you@example.com' },
   { key: 'website', label: 'Portfolio / project URL', placeholder: 'https://…', wide: true },
-  { key: 'skills', label: 'Skills and interests (comma-separated)', placeholder: 'CAD, rocketry, Python, 3D printing', wide: true },
+  { key: 'skills', label: 'Skills and interests', placeholder: 'CAD, rocketry, Python, 3D printing', wide: true },
   { key: 'bio', label: 'About you', placeholder: 'What are you learning, making, dreaming about?', wide: true, multiline: true },
   { key: 'project', label: 'Project spotlight', placeholder: 'A project you are proud of, what it does, and what you contributed', wide: true, multiline: true },
 ];
@@ -55,7 +56,7 @@ function fromCloud(row: Record<string, unknown>): StudentProfile {
 }
 
 async function resizePhoto(file: File, maxSize: number): Promise<string> {
-  if (!file.type.startsWith('image/')) throw new Error('Choose a photo (JPG, PNG, or similar).');
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Choose a JPG, PNG, or WebP image.');
   if (file.size > 8 * 1024 * 1024) throw new Error('Please choose a photo smaller than 8 MB.');
   const photo = new Image();
   const objectUrl = URL.createObjectURL(file);
@@ -93,6 +94,11 @@ export default function StudentProfile() {
   const [saved, setSaved] = useState(false);
   const [accountUserId,setAccountUserId] = useState<string | null>(null);
   const [saving,setSaving] = useState(false);
+  const [membership,setMembership] = useState<{osu_email_verified:boolean;osu_trial_expires_at:string|null;tier:string;billing_status:string;paid_until:string|null}|null>(null);
+  const [dragging,setDragging] = useState<'avatar'|'banner'|null>(null);
+  const trialActive=Boolean(membership?.osu_email_verified && membership.osu_trial_expires_at && new Date(membership.osu_trial_expires_at).getTime()>Date.now());
+  const memberActive=Boolean(membership?.tier==='student_plus'&&membership.billing_status==='active'&&membership.paid_until&&new Date(membership.paid_until).getTime()>Date.now());
+  const trialEnd=membership?.osu_trial_expires_at?new Date(membership.osu_trial_expires_at).toLocaleDateString():'';
   const editRef = useRef<HTMLElement>(null);
   const web = safeUrl(profile.website);
   const skills = useMemo(() => profile.skills.split(',').map(skill => skill.trim()).filter(Boolean).slice(0, 12), [profile.skills]);
@@ -110,6 +116,10 @@ export default function StudentProfile() {
       if (!active) return;
       if (error) {setNotice('Account connected, but the profile database is not ready yet.');return;}
       setAccountUserId(data.user.id);
+      const access=await supabase.from('student_memberships').select('osu_email_verified,osu_trial_expires_at,tier,billing_status,paid_until').eq('user_id',data.user.id).maybeSingle();
+      if(!active)return;
+      if(access.error) setNotice('Your profile loaded, but membership status could not be checked. Refresh to try again.');
+      else setMembership(access.data);
       if (cloudProfile) setProfile(fromCloud(cloudProfile));
       setNotice('Your verified email account is connected. Profile changes will save to your secure database.');
     });
@@ -163,7 +173,7 @@ export default function StudentProfile() {
   return <div className="ss-student-page">
     <div className="ss-student-intro" data-ss-reveal>
       <div><span className="ss-eyebrow"><Stars size={15}/> YOUR STUDENT SPACE</span><h1>More than a résumé.<br/><em>Show what moves you.</em></h1><p>Tell your engineering story, highlight your projects, and represent your team.</p></div>
-      <div className="ss-student-preview-label"><ShieldCheck size={17}/>{accountUserId?'Verified email account · Cloud profile':'Private profile preview · Saved on this device'}</div>
+      <div className="ss-student-preview-label"><ShieldCheck size={17}/>{accountUserId?'Verified email account · Cloud profile':'Connecting your account'}</div>
     </div>
 
     <div className="ss-student-cover" style={profile.banner ? { backgroundImage: `linear-gradient(120deg,rgba(18,13,27,.57),rgba(16,9,21,.14)),url("${profile.banner}")` } : undefined}>
@@ -177,13 +187,13 @@ export default function StudentProfile() {
     <div className="ss-student-identity">
       <div className="ss-student-avatar"><span className="ss-student-avatar-ring" aria-hidden="true"/>{profile.avatar ? <img src={profile.avatar} alt={`${profile.name || 'Student'} avatar`}/> : <UserRound size={45} strokeWidth={1.5}/>}</div>
       <div className="ss-student-primary">
-        <span className="ss-student-kicker"><span className="ss-student-signal"/> STUDENT CREATOR · OHIO PILOT</span>
+        {membership?.osu_email_verified && <span className="ss-osu-badge" title="Verified OSU email · Does not imply university endorsement"><img src="/osu-block-o.svg" alt="Ohio State"/><span>Verified OSU email</span></span>}
         <h2>{profile.name || 'Your name goes here'} <span className="ss-student-sticker">BUILD MODE <Sparkles size={13}/></span></h2>
         <p className="ss-student-headline">{profile.headline || 'Engineering student · Dreamer · Doer'}</p>
         <div className="ss-student-bio-meta">
           <span><School size={17}/>{profile.university || 'Add your university'}</span>
           <span><Users size={17}/>{profile.organization || 'Add your engineering organization'}</span>
-          <span><MapPin size={17}/>{profile.location || 'United States'}</span>
+          <span><MapPin size={17}/>{profile.location || 'Add your location'}</span>
         </div>
       </div>
       {!visitor && <button className="ss-student-edit-cta" onClick={beginEditing}><Pencil size={17}/> Edit profile</button>}
@@ -192,10 +202,9 @@ export default function StudentProfile() {
     {(notice || saved) && <div className="ss-student-feedback" role="status"><Check size={17}/>{notice || 'Profile saved'}<button onClick={() => {setNotice('');setSaved(false);}} aria-label="Dismiss"><X size={16}/></button></div>}
 
     {editing && !visitor && <section className="ss-student-editor" ref={editRef}>
-      <div className="ss-student-editor-heading"><div><span className="ss-eyebrow">PROFILE STUDIO</span><h3>Make this space yours.</h3><p>University and organization names can be entered manually—no specific email domain is required for this preview.</p></div><button onClick={() => setEditing(false)} aria-label="Close profile editor"><X size={19}/></button></div>
+      <div className="ss-student-editor-heading"><div><span className="ss-eyebrow">PROFILE STUDIO</span><h3>Make this space yours.</h3><p>Add your university and team. Verified email badges are handled separately.</p></div><button onClick={() => setEditing(false)} aria-label="Close profile editor"><X size={19}/></button></div>
       <div className="ss-student-photo-controls">
-        <label><Camera size={18}/> Change profile photo<input type="file" accept="image/*" onChange={event => { void upload(event.target.files?.[0], 'avatar'); event.target.value = ''; }}/></label>
-        <label><ImagePlus size={18}/> Change cover<input type="file" accept="image/*" onChange={event => { void upload(event.target.files?.[0], 'banner'); event.target.value = ''; }}/></label>
+        {(['avatar','banner'] as const).map(field=><label key={field} className={`ss-photo-dropzone ${dragging===field?'is-dragging':''}`} onDragEnter={event=>{event.preventDefault();setDragging(field);}} onDragOver={event=>event.preventDefault()} onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setDragging(null);}} onDrop={event=>{event.preventDefault();setDragging(null);if(event.dataTransfer.files.length!==1){setNotice('Drop one image at a time.');return;}void upload(event.dataTransfer.files[0],field);}}><ImagePlus size={25}/><strong>{field==='avatar'?'Profile photo':'Cover photo'}</strong><span>Drop an image here or click to browse</span><small>JPG, PNG or WebP · Up to 8 MB</small><input aria-label={field==='avatar'?'Upload profile photo':'Upload cover photo'} type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>{void upload(event.target.files?.[0],field);event.target.value='';}}/></label>)}
       </div>
       <div className="ss-student-editor-fields">{EDIT_FIELDS.map(field => <label className={field.wide ? 'is-wide' : ''} key={field.key}><span>{field.label}</span>{field.multiline ? <textarea rows={4} value={profile[field.key]} placeholder={field.placeholder} onChange={event => setField(field.key, event.target.value)}/> : <input type={field.key === 'contact' ? 'email' : 'text'} value={profile[field.key]} maxLength={field.key === 'bio' ? 600 : 280} placeholder={field.placeholder} onChange={event => setField(field.key, event.target.value)}/>}</label>)}</div>
       <div className="ss-student-editor-foot"><button className="ss-button ss-button-red" onClick={()=>{void save();}} disabled={saving}><Save size={17}/>{saving?'Saving securely…':'Save student profile'}</button><span>{accountUserId?'Your information saves to your private student account. Uploaded profile pictures have publicly accessible URLs.':'Your details and photos remain in this browser until you sign in with a connected account.'}</span></div>
@@ -211,7 +220,7 @@ export default function StudentProfile() {
 
         <section className="ss-student-panel ss-student-experience" data-ss-reveal>
           <div className="ss-student-panel-heading"><div><span className="ss-eyebrow">MY JOURNEY</span><h3>Education & campus life.</h3></div><button onClick={beginEditing} aria-label="Edit university and organization"><Pencil size={17}/></button></div>
-          <div className="ss-student-experience-row"><span className="ss-student-experience-icon"><GraduationCap size={25}/></span><div><strong>{profile.university || 'Your university'}</strong><p>{profile.major || 'Add your field of study'}{profile.year ? ` · ${profile.year}` : ''}</p><small><BadgeCheck size={14}/> University shown as entered · Verification will follow account launch</small></div></div>
+          <div className="ss-student-experience-row"><span className="ss-student-experience-icon"><GraduationCap size={25}/></span><div><strong>{profile.university || 'Your university'}</strong><p>{profile.major || 'Add your field of study'}{profile.year ? ` · ${profile.year}` : ''}</p><small><BadgeCheck size={14}/> University shown as entered · Email badges are verified separately</small></div></div>
           <div className="ss-student-experience-row"><span className="ss-student-experience-icon is-team"><Users size={24}/></span><div><strong>{profile.organization || 'Your engineering team or organization'}</strong><p>Share your student organization and your role in the team.</p><small><HeartHandshake size={14}/> Team membership will be verified separately from email domain</small></div></div>
         </section>
 
@@ -222,14 +231,14 @@ export default function StudentProfile() {
 
         <section className="ss-student-panel ss-student-activity" data-ss-reveal>
           <div className="ss-student-panel-heading"><div><span className="ss-eyebrow">ACTIVITY</span><h3>Your engineering story, in real time.</h3></div><span className="ss-student-lock-tag"><LockKeyhole size={15}/> MEMBERSHIP FEATURE</span></div>
-          <div className="ss-student-post-locked"><div className="ss-student-post-lock-icon"><LockKeyhole size={26}/></div><div><strong>Posting unlocks with Student Membership.</strong><p>Free accounts will have a student profile and bio. Posts, photos, and community interactions will be for subscribers when secure payments launch.</p><small>Membership price: under research · No charges today</small></div></div>
+          <StudentUpdates userId={accountUserId} allowed={trialActive||memberActive}/>
         </section>
       </div>
 
       <aside className="ss-student-rail">
         <section className="ss-student-panel ss-student-progress" data-ss-reveal><span className="ss-eyebrow"><Stars size={15}/> PROFILE ENERGY</span><div className="ss-student-progress-top"><span className="ss-student-progress-ring" style={{ '--progress': `${percent}%` } as React.CSSProperties}><strong>{percent}%</strong></span><div><strong>Make it unmistakably you.</strong><small>{complete} of 6 essentials completed</small></div></div><div className="ss-student-progress-line"><span style={{width:`${percent}%`}}/></div><p>More details help future teammates and sponsors understand what you do.</p><button onClick={beginEditing}>Keep building your profile <ChevronRight size={16}/></button></section>
-        <section className="ss-student-panel ss-student-rail-note" data-ss-reveal><span className="ss-eyebrow">YOUR CAMPUS CREW</span><h3>{profile.organization || 'Find your team identity.'}</h3><p>Start with Ohio State. Individual profiles can connect to student organizations once account verification is available.</p><span><School size={17}/> OHIO STATE PILOT</span></section>
-        <section className="ss-student-panel ss-student-member" data-ss-reveal><div className="ss-student-member-icon"><CircleUserRound size={24}/></div><span>YOUR ACCESS</span><h3>Student Basic</h3><p>A free profile and bio. Posting will require an individual monthly membership after launch.</p><div><LockKeyhole size={15}/> Paid features inactive in preview</div></section>
+        <section className="ss-student-panel ss-student-rail-note" data-ss-reveal><span className="ss-eyebrow">YOUR CAMPUS CREW</span><h3>{profile.organization || 'Find your team identity.'}</h3><p>Tell your team’s story and connect your profile to the work you do together.</p></section>
+        <section className="ss-student-panel ss-student-member" data-ss-reveal><div className="ss-student-member-icon"><CircleUserRound size={24}/></div><span>YOUR ACCESS</span><h3>{memberActive?'Student Plus':trialActive?'Student Plus trial':'Student Basic'}</h3><p>{trialActive?`Your free two-week trial is active until ${trialEnd}.`:membership?.osu_trial_expires_at?'Your two-week trial has ended. Your free profile and saved sponsors are still available.':'Your free profile and saved sponsors are ready. Upgrade when you’re ready for more.'}</p><div><LockKeyhole size={15}/>{trialActive?'No payment details required':'Paid checkout coming later'}</div></section>
       </aside>
     </div>
   </div>;

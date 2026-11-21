@@ -1,0 +1,13 @@
+# Cards, profile editor, and verified university benefits
+
+Sponsor cards now use aligned content tracks, soft header tints, and explicit grid/list placement. Card headings, descriptions, resource icons and actions align across rows. Region text wraps without clipping. Mobile cards stack. The sidebar brand tagline and static Ohio State pilot/scope labels were removed; sponsor eligibility and user-entered profile data remain intact. Pricing now introduces upgrades without listing features in the main heading.
+
+Profile avatar and banner controls support one-file drag/drop or browsing, keyboard file selection, visible drag highlighting and validation for JPG/PNG/WebP up to 8 MB. Photos are resized and metadata stripped before the existing account upload path. The skills label no longer includes technical input-format wording.
+
+The hosted `verified_osu_email_trial` migration adds server-controlled OSU verification/trial columns to student_memberships. Only confirmed `osu.edu` and `buckeyemail.osu.edu` account emails qualify; editable profile details and user metadata do not. The trial starts once, lasts 14 days, never renews on repeat sign-in or email changes, and does not change paid subscription billing. Changing away from a verified OSU email removes OSU eligibility. Existing eligible accounts are initialized when the migration runs. New profiles no longer default to Ohio State/Columbus.
+
+The profile shows the official OSU Block O (white) badge only for verified eligible account emails, with a clear email-verification label. Logo source: https://www.osu.edu/assets/web/logo-web/BlockO-allwhite.svg . The independent-site disclaimer remains; this badge does not assert enrollment, organization membership, or university endorsement.
+
+Student Plus trial access is enforced in database post-insert RLS, alongside existing paid access. The profile permits text updates for active members/trials, explains visibility to signed-in members, and displays existing updates. Trial expiry blocks further posting while retaining the free profile and saved sponsors. No payments or automatic charges are enabled.
+
+SQL rollback tests passed for verified/unverified OSU addresses, Buckeyemail confirmation, lookalike/non-OSU domains, one-time expiry, removal of badge eligibility on email changes, permitted posting during trial, blocked posting after expiry, and blocked client membership edits. No test accounts/posts were retained. Production static export and TypeScript checks passed. Browser QA checks are performed against desktop grid/list layouts, mobile layout, pricing wording and the signed-in profile editor.

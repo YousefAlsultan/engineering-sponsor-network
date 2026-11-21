@@ -22,7 +22,7 @@ export default function StudentAvatarMenu() {
       if (!id) { setSignedIn(false);setPerson({});return; }
       setSignedIn(true);
       const {data} = await supabase.from('student_profiles').select('display_name,university,avatar_url').eq('user_id',id).maybeSingle();
-      if (active) setPerson({name:data?.display_name || 'Student account',university:data?.university || 'The Ohio State University',avatar:data?.avatar_url || ''});
+      if (active) setPerson({name:data?.display_name || 'Student account',university:data?.university || '',avatar:data?.avatar_url || ''});
     };
     void supabase.auth.getUser().then(({data})=>refresh(data.user?.id));
     const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{void refresh(session?.user?.id);},0);});
@@ -54,7 +54,7 @@ export default function StudentAvatarMenu() {
       <ChevronDown size={14} className="ss-account-chevron"/>
     </button>}
     {open && <div className="ss-account-popover" role="menu">
-      <div className="ss-account-popover-head"><span className="ss-account-mini-avatar">{person.avatar ? <img src={person.avatar} alt=""/> : <CircleUserRound size={24}/>}</span><div><strong>{person.name || 'Student profile'}</strong><small>{person.university || 'Ohio State pilot · Preview'}</small></div></div>
+      <div className="ss-account-popover-head"><span className="ss-account-mini-avatar">{person.avatar ? <img src={person.avatar} alt=""/> : <CircleUserRound size={24}/>}</span><div><strong>{person.name || 'Student profile'}</strong><small>{person.university || 'Student account'}</small></div></div>
       <span className="ss-account-preview-caption"><LockKeyhole size={13}/>{signedIn?'Signed in securely':isSupabaseConfigured?'Sign in to access your profile':'Cloud accounts are being connected'}</span>
       {!signedIn && <Link role="menuitem" href="/account" onClick={()=>setOpen(false)}><LogIn size={18}/> Sign in / Create account</Link>}
       <Link role="menuitem" href="/profile" onClick={() => setOpen(false)}><UserRound size={18}/> My student profile</Link>

@@ -59,16 +59,16 @@ export default function SmartMatch({records}:{records:SponsorRecord[]}) {
     else setStep(QUESTIONS.length);
   };
   return <div className="ss-match-page">
-    <div className="ss-match-intro"><div className="ss-eyebrow"><Sparkles size={14}/> SPONSIERRA / SMART MATCH</div><h1>Your mission is unique.<br/><span>Your sponsors should be too.</span></h1><p>Five focused questions for Ohio State engineering organizations. Transparent compatibility estimates.</p></div>
+    <div className="ss-match-intro"><div className="ss-eyebrow"><Sparkles size={14}/> SPONSIERRA / SMART MATCH</div><h1>Your mission is unique.<br/><span>Your sponsors should be too.</span></h1><p>Five focused questions for engineering teams. Transparent compatibility estimates.</p></div>
     {step<QUESTIONS.length?<div className="ss-quiz-panel"><div className="ss-quiz-heading"><span>QUESTION {String(step+1).padStart(2,'0')} OF {String(QUESTIONS.length).padStart(2,'0')}</span><span>{Math.round(step/QUESTIONS.length*100)}% COMPLETE</span></div><div className="ss-quiz-progress"><span style={{width:`${step/QUESTIONS.length*100}%`}}/></div>
       <div className="ss-eyebrow">{question.kicker}</div><h2>{question.title}</h2><p className="ss-quiz-description">{question.description}</p>
       <div className="ss-quiz-choices">{question.choices.map(choice=><button key={choice.value} className={`ss-quiz-choice ${answers[question.field]===choice.value?'is-selected':''}`} onClick={()=>choose(choice.value)}><span className="ss-quiz-icon"><choice.icon size={23}/></span><span><strong>{choice.label}</strong><small>{choice.sub}</small></span><ChevronRight size={19} className="ss-quiz-chevron"/></button>)}</div>
-      <div className="ss-quiz-footer"><button disabled={step===0} onClick={()=>setStep(s=>s-1)}><ArrowLeft size={16}/> Back</button><span>Ohio State organizations · United States</span></div>
+      <div className="ss-quiz-footer"><button disabled={step===0} onClick={()=>setStep(s=>s-1)}><ArrowLeft size={16}/> Back</button></div>
     </div>:<div className="ss-results-page"><div className="ss-results-hero"><div><span className="ss-eyebrow ss-eyebrow-light"><Check size={15}/> MISSION PROFILE CREATED</span><h2>Your sponsor shortlist is ready.</h2><p>Based on your {answers.team.toLowerCase()} team looking for {answers.support.toLowerCase()}.</p></div><button onClick={()=>{setStep(0);setAnswers(EMPTY)}}>Retake assessment <ArrowRight size={16}/></button></div>
       <div className="ss-score-explainer"><ShieldCheck size={20}/><p><strong>How percentages work:</strong> These are estimated compatibility scores, not funding probabilities. Team type (35%), support type (35%), geography (20%), and application availability (10%) determine each score. Unknown eligibility is never treated as confirmed. Your project stage and preferences are saved only in this temporary assessment and do not yet influence the scores.</p></div>
       <div className="ss-section-head"><div><span className="ss-eyebrow">YOUR TOP SPONSORS</span><h2>Opportunities worth exploring.</h2></div><Link href="/sponsors" className="ss-text-link">Browse all sponsors <ArrowRight size={16}/></Link></div>
       <div className="ss-sponsor-grid">{results.slice(0,9).map(r=><SponsorCard key={r.record.id} record={r.record} match={r.match}/>)}</div>
-      <div className="ss-profile-next"><GraduationCap size={24}/><div><strong>Want a home for your engineering team?</strong><p>Explore the university profile preview. Account creation is coming later.</p></div><Link href="/profile">Preview profile <ArrowRight size={16}/></Link></div>
+      <div className="ss-profile-next"><GraduationCap size={24}/><div><strong>Want a home for your engineering team?</strong><p>Introduce your team and build your student profile.</p></div><Link href="/profile">View profile <ArrowRight size={16}/></Link></div>
     </div>}
   </div>;
 }

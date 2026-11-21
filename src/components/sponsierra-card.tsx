@@ -37,7 +37,7 @@ export default function SponsorCard({record, view='grid', match}:{
   return <article className={`ss-sponsor-card ss-palette-${palette} ${view==='list'?'ss-sponsor-list':''}`}>
     <div className="ss-card-main">
       <div className="ss-card-logo">{sponsorInitials(record)}</div>
-      <div className="ss-card-identity"><div className="ss-card-company">{company}</div><div className="ss-card-program">{asText(f['Sponsorship Program Name'])}</div></div>
+      <div className="ss-card-identity"><h3 className="ss-card-company">{company}</h3><div className="ss-card-program">{asText(f['Sponsorship Program Name'])}</div></div>
       {match&&<div className="ss-match-pill"><strong>{match.score}%</strong><span>match</span></div>}
       {onSave&&<button className={`ss-bookmark ${saved?'is-saved':''}`} type="button" disabled={!accountSaves.ready||saving} aria-busy={saving} onClick={()=>onSave(record.id)} aria-label={saved?`Remove ${company} from saved sponsors`:`Save ${company}`} title={saving?'Saving…':saved?'Remove saved sponsor':'Save sponsor'} aria-pressed={saved}><Heart size={19} fill={saved?'currentColor':'none'}/></button>}
     </div>

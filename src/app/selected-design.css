@@ -64,3 +64,45 @@ html[data-ss-theme=dark] .ss-feedback-cloud-scene{--cloud-top:#d8ccdf;--cloud-bo
 .ss-bookmark:disabled{opacity:.55;cursor:wait}
 [data-ss-theme=dark] .ss-save-notice{background:#291f2b;color:#fff;border-color:#674050}
 @media(max-width:680px){.ss-save-notice{bottom:14px;width:calc(100vw - 28px);gap:10px;flex-wrap:wrap}.ss-save-notice span{flex:1 1 75%}}
+
+/* Sponsor cards: aligned content tracks and a compact, explicit list layout. */
+.ss-sponsor-grid{align-items:stretch}
+.ss-sponsor-card{display:grid;grid-template-rows:6rem 7rem 2.75rem auto;gap:18px;padding:24px;min-height:0;border:1px solid #e4e5eb!important;border-top:3px solid var(--ss-card-ink)!important;background:linear-gradient(180deg,var(--ss-card-tint) 0,white 160px)!important;border-radius:20px;box-shadow:0 5px 20px #24233306}
+.ss-sponsor-card:hover{transform:translateY(-3px) rotate(0);box-shadow:0 12px 28px #24233312}
+.ss-sponsor-card .ss-card-main{display:grid;grid-template-columns:48px minmax(0,1fr) 38px;gap:13px;align-items:start;min-width:0;min-height:0}
+.ss-sponsor-card .ss-card-logo{width:48px;height:48px;border-radius:14px}
+.ss-sponsor-card .ss-card-company{margin:0;white-space:normal;font-size:1.13rem;line-height:1.3;letter-spacing:-.035em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ss-sponsor-card .ss-card-program{margin-top:7px;line-height:1.45;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.875rem}
+.ss-sponsor-card .ss-bookmark{width:38px;height:38px;margin:0;position:static;border-radius:12px;align-self:start}
+.ss-sponsor-card .ss-match-pill{grid-column:2;grid-row:2;position:static;justify-self:start;margin:0}
+.ss-sponsor-card .ss-card-copy{margin:0;min-height:0;line-height:1.65;font-size:1rem;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;align-self:start}
+.ss-sponsor-card .ss-service-icons{margin:0;min-height:0;gap:8px;align-self:start;flex-wrap:nowrap}
+.ss-sponsor-card .ss-service-icon,.ss-sponsor-card .ss-service-extra{width:36px;height:36px;border-radius:10px;flex-shrink:0}
+.ss-sponsor-card .ss-card-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin:0;padding-top:18px;min-height:77px;border-top:1px solid #e9e6eb}
+.ss-sponsor-card .ss-card-meta{display:flex;flex-direction:column;align-items:start;gap:7px;min-width:0}
+.ss-sponsor-card .ss-card-status{font-size:.7rem;line-height:1.25;white-space:normal}
+.ss-sponsor-card .ss-card-region{display:flex;gap:5px;align-items:start;line-height:1.4;font-size:.8125rem;overflow-wrap:anywhere;white-space:normal}
+.ss-sponsor-card .ss-card-region svg{flex-shrink:0;margin-top:2px}
+.ss-sponsor-card .ss-card-arrow{margin:0;white-space:nowrap;padding:11px 14px;line-height:1.2;font-size:.8125rem;border-radius:12px;align-self:end}
+.ss-sponsor-card .ss-match-reasons{min-height:2rem}
+.ss-sponsor-card.ss-sponsor-list{grid-template-columns:minmax(230px,1fr) minmax(240px,1.5fr) minmax(160px,.8fr);grid-template-rows:auto auto;gap:16px 28px;padding:24px;align-items:start}
+.ss-sponsor-list .ss-card-main{grid-column:1;grid-row:1 / 3}
+.ss-sponsor-list .ss-card-copy{grid-column:2;grid-row:1;-webkit-line-clamp:3}
+.ss-sponsor-list .ss-service-icons{grid-column:2;grid-row:2}
+.ss-sponsor-list .ss-card-bottom{grid-column:3;grid-row:1 / 3;display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:0;border:0;min-height:0}
+.ss-sponsor-list .ss-card-meta{align-items:start;justify-content:start}
+.ss-sponsor-list .ss-card-arrow{align-self:start}
+html[data-ss-theme=dark] .ss-sponsor-card{background:linear-gradient(160deg,var(--ss-card-dark),#211f2b)!important;border-color:#ffffff26!important;border-top-color:var(--ss-card-accent)!important}
+.ss-student-photo-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ss-student-photo-controls .ss-photo-dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:170px;padding:24px 16px;border:2px dashed #dba9bc;border-radius:18px;gap:8px;font-size:1rem;transition:background .2s,border-color .2s}
+.ss-photo-dropzone span{font-size:.9375rem;font-weight:500;line-height:1.5}
+.ss-photo-dropzone small{font-size:.8125rem;font-weight:500}
+.ss-student-photo-controls .ss-photo-dropzone.is-dragging{background:#fce0eb;border-color:#b90e42}
+.ss-osu-badge{display:inline-flex;align-items:center;gap:12px;background:#ba0c2f;border-radius:10px;padding:10px 14px;color:#fff;font-size:.8125rem;font-weight:750;margin-bottom:12px}
+.ss-osu-badge img{width:32px;height:32px;object-fit:contain}
+.ss-update-composer{display:grid;gap:12px}.ss-update-composer label{font-weight:750}.ss-update-composer textarea{width:100%;padding:14px;border:1px solid #dba9bc;border-radius:12px;background:transparent;color:inherit;font:inherit}.ss-update-composer small{font-size:.875rem;line-height:1.5}.ss-update-composer button{justify-self:start}.ss-student-update{border-top:1px solid #e5dfe5;margin-top:22px;padding-top:18px}.ss-student-update p{white-space:pre-wrap;overflow-wrap:anywhere}.ss-student-update time{font-size:.875rem;color:#74707c}
+@media(max-width:1200px){.ss-sponsor-card.ss-sponsor-list{grid-template-columns:minmax(190px,1fr) minmax(220px,1.3fr)}.ss-sponsor-list .ss-card-bottom{grid-column:1 / -1;grid-row:3;display:flex;flex-direction:row;align-items:center;border-top:1px solid #e9e6eb;padding-top:16px}.ss-sponsor-list .ss-card-meta{flex-direction:row;align-items:center}.ss-sponsor-list .ss-card-arrow{margin-left:auto}}
+@media(max-width:680px){.ss-sponsor-card,.ss-sponsor-card.ss-sponsor-list{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:18px;padding:22px}.ss-sponsor-card .ss-card-main{min-height:72px}.ss-sponsor-card.ss-sponsor-list .ss-card-main,.ss-sponsor-card.ss-sponsor-list .ss-card-copy,.ss-sponsor-card.ss-sponsor-list .ss-service-icons,.ss-sponsor-card.ss-sponsor-list .ss-card-bottom{grid-column:auto;grid-row:auto}.ss-sponsor-card .ss-card-copy{min-height:0;-webkit-line-clamp:5}.ss-sponsor-card .ss-card-bottom,.ss-sponsor-card.ss-sponsor-list .ss-card-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}.ss-sponsor-card .ss-card-meta,.ss-sponsor-card.ss-sponsor-list .ss-card-meta{flex-direction:column;align-items:start}.ss-sponsor-card .ss-card-arrow{font-size:.8125rem;padding:11px}.ss-student-photo-controls{grid-template-columns:1fr}}
+
+.ss-sponsor-card:has(.ss-match-reasons){grid-template-rows:6rem 7rem 2.75rem auto auto}
+@media(max-width:680px){.ss-sponsor-card:has(.ss-match-reasons){grid-template-rows:auto auto auto auto auto}}
