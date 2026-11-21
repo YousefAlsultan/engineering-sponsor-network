@@ -1,6 +1,7 @@
 // Server-only Supabase Edge Function: mirrors limited student account metadata to Notion.
-// Deploy AFTER setting Notion integration permissions and all three secrets below.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+// Requires NOTION_INTEGRATION_TOKEN and built-in Supabase server credentials.
+// Cron sends a private Vault secret; only its SHA-256 digest is present here.
+import { createClient } from 'npm:@supabase/supabase-js@2.119.2';
 
 const NOTION_VERSION = '2025-09-03';
 const notionBase = 'https://api.notion.com/v1';
@@ -23,15 +24,17 @@ async function notion(path: string, token: string, options?: { method?: string; 
 }
 
 Deno.serve(async request => {
-  const sharedSecret = Deno.env.get('NOTION_SYNC_SECRET');
+  const expectedDigest = "a98a614b9e1df89952d51bc59de0195489fa98bbeded4dbf2acccebcee9fddcc";
   const url = Deno.env.get('SUPABASE_URL');
-  const adminKey = Deno.env.get('DATABASE_SERVICE_KEY');
+  const adminKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const notionToken = Deno.env.get('NOTION_INTEGRATION_TOKEN');
-  const sourceId = Deno.env.get('NOTION_STUDENT_DATA_SOURCE_ID');
-  if (!sharedSecret || !url || !adminKey || !notionToken || !sourceId) {
-    return Response.json({error:'Server integration not configured'},{status:503});
+  const sourceId = '41d60d63-f628-81c6-a4f2-000b5315c8f8';
+  if (!url || !adminKey || !notionToken || !sourceId) {
+    return Response.json({error:'Server integration not configured',missing:[!url?'SUPABASE_URL':null,!adminKey?'SUPABASE_SERVICE_ROLE_KEY':null,!notionToken?'NOTION_INTEGRATION_TOKEN':null,!sourceId?'NOTION_STUDENT_DATA_SOURCE_ID':null].filter(Boolean)},{status:503});
   }
-  if (request.method !== 'POST' || request.headers.get('x-cron-secret') !== sharedSecret) {
+  const suppliedSecret=request.headers.get('x-cron-secret') || '';
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(suppliedSecret)))).map(byte=>byte.toString(16).padStart(2,'0')).join('');
+  if (request.method !== 'POST' || digest !== expectedDigest) {
     return Response.json({error:'Unauthorized'},{status:401});
   }
   const admin = createClient(url,adminKey,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -45,17 +48,17 @@ Deno.serve(async request => {
     try {
       const [profileResult,membershipResult,activityResult,postResult,userResult] = await Promise.all([
         admin.from('student_profiles').select('*').eq('user_id',id).maybeSingle(),
-        admin.from('student_memberships').select('tier,billing_status').eq('user_id',id).maybeSingle(),
+        admin.from('student_memberships').select('tier,billing_status,paid_until').eq('user_id',id).maybeSingle(),
         admin.from('student_activity').select('event_type,occurred_at').eq('user_id',id).order('occurred_at',{ascending:false}).limit(1).maybeSingle(),
         admin.from('student_posts').select('id',{count:'exact',head:true}).eq('user_id',id),
         admin.auth.admin.getUserById(id),
       ]);
-      if (profileResult.error || userResult.error || !userResult.data.user) throw new Error('Account data unavailable');
+      if (profileResult.error || membershipResult.error || activityResult.error || postResult.error || userResult.error || !userResult.data.user) throw new Error('Account data unavailable');
       const profile=profileResult.data;
       const user=userResult.data.user;
       const membership=membershipResult.data;
       const recent=activityResult.data;
-      const access=membership?.billing_status==='past_due'?'Past due':membership?.billing_status==='canceled'?'Canceled':membership?.tier==='student_plus' && membership.billing_status==='active'?'Paid':'Free';
+      const access=membership?.billing_status==='past_due'?'Past due':membership?.billing_status==='canceled'?'Canceled':membership?.tier==='student_plus' && membership.billing_status==='active' && new Date(membership.paid_until).getTime()>Date.now()?'Paid':'Free';
       const properties:Record<string,unknown> = {
         'Name': {title:[{text:{content:(profile?.display_name || 'New student').slice(0,180)}}]},
         'Account ID': noteText(id),
@@ -70,6 +73,7 @@ Deno.serve(async request => {
       if (recent?.occurred_at) properties['Last active']={date:{start:recent.occurred_at}};
       // The Notion tracker currently has a single option: Ohio State University.
       if (profile?.university?.toLowerCase().includes('ohio state')) properties['University']={select:{name:'Ohio State University'}};
+      else properties['University']={select:null};
       const existing=await notion(`/data_sources/${sourceId}/query`,notionToken,{
         method:'POST',body:{page_size:1,filter:{property:'Account ID',rich_text:{equals:id}}},
       });
@@ -90,3 +94,4 @@ Deno.serve(async request => {
   }
   return Response.json({synced,pending_accounts:accountIds.length-synced,errors},{status:errors.length?207:200});
 });
+

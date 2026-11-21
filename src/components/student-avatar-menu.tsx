@@ -49,10 +49,10 @@ export default function StudentAvatarMenu() {
   }, [open]);
 
   return <div className="ss-account-menu" ref={menuRef}>
-    <button className="ss-account-trigger" aria-label="Open student account menu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+    {!signedIn ? <Link href="/account" className="ss-account-signin"><LogIn size={18}/> Sign in</Link> : <button className="ss-account-trigger" aria-label="Open student account menu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
       <span className="ss-account-avatar"><span className="ss-account-avatar-glow" aria-hidden="true"/>{person.avatar ? <img src={person.avatar} alt=""/> : <UserRound size={21}/>}</span>
       <ChevronDown size={14} className="ss-account-chevron"/>
-    </button>
+    </button>}
     {open && <div className="ss-account-popover" role="menu">
       <div className="ss-account-popover-head"><span className="ss-account-mini-avatar">{person.avatar ? <img src={person.avatar} alt=""/> : <CircleUserRound size={24}/>}</span><div><strong>{person.name || 'Student profile'}</strong><small>{person.university || 'Ohio State pilot · Preview'}</small></div></div>
       <span className="ss-account-preview-caption"><LockKeyhole size={13}/>{signedIn?'Signed in securely':isSupabaseConfigured?'Sign in to access your profile':'Cloud accounts are being connected'}</span>

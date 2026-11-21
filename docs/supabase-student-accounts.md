@@ -1,3 +1,7 @@
+# Current status
+
+See [the November 21 checkpoint](project-checkpoint-2026-11-21.md). Account persistence and Notion syncing are now verified. The setup notes below describe the original milestone and include steps that have since been completed.
+
 # SponSierra — Student Accounts (Milestone 2.1)
 
 Supabase project **SponSierra** has been created in `us-east-2` (Ohio), with the account schema, row-level security policies, profile-media bucket, and activity queue applied. The website is configured with the public Supabase URL and publishable key. **Public registration is not launched yet:** the site is still owner-private, email sender/template setup needs testing, and Notion activity sync still needs service-side integration secrets.
