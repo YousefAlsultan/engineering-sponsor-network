@@ -1,0 +1,13 @@
+{
+  "name": "sponsierra-auth-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "types": "wrangler types",
+    "build": "wrangler deploy --dry-run"
+  },
+  "dependencies": { "better-auth": "1.7.29" },
+  "devDependencies": { "@types/node": "^26.6.1", "typescript": "^7.0.2", "wrangler": "^4.0.0", "miniflare": "4.20260730.0" }
+}

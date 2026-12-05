@@ -60,6 +60,7 @@ export default function AccountPage() {
       <span className="ss-eyebrow"><ShieldCheck size={17}/> YOUR ENGINEERING IDENTITY</span>
       <h1>Make your mark.<br/><em>Build your profile.</em></h1>
       <p>Join the student engineering community with your own verified email address. You can use your university email or your organization’s address.</p>
+      <Link className="ss-secure-preview-link" href="/account/security"><ShieldCheck size={19}/><span><strong>Password + authenticator sign-in</strong><small>Preview the new account setup</small></span></Link>
       <p className="ss-auth-notice" role="status">Private testing: email-code delivery is still being configured. Registration is not yet verified for general use.</p>
       {!isSupabaseConfigured ? <div className="ss-auth-notice" role="status"><LockKeyhole size={20}/><span>Account setup is being connected. Your existing device-only profile is still available for preview.</span></div>
       : signedIn ? <div className="ss-auth-success"><CheckCircle2 size={30}/><strong>You’re signed in.</strong><Link href="/profile">Go to my student profile</Link></div>
