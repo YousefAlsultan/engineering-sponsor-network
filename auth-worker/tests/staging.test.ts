@@ -6,8 +6,12 @@ test('staging never accepts credentials or issues a session', async () => {
   assert.equal(response.status, 503);
   assert.equal(response.headers.get('set-cookie'), null);
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.equal((await response.json()).registrationEnabled, false);
+  const body=await response.json();
+  assert.ok(body && typeof body==='object' && 'registrationEnabled' in body);
+  assert.equal(body.registrationEnabled, false);
   const health = worker.fetch(new Request('https://auth.invalid/health'));
   assert.equal(health.status, 200);
-  assert.equal((await health.json()).ready, false);
+  const status=await health.json();
+  assert.ok(status && typeof status==='object' && 'ready' in status);
+  assert.equal(status.ready, false);
 });

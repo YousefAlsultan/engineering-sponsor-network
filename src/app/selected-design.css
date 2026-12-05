@@ -97,6 +97,14 @@ html[data-ss-theme=dark] .ss-sponsor-card{background:linear-gradient(160deg,var(
 .ss-student-photo-controls .ss-photo-dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:170px;padding:24px 16px;border:2px dashed #dba9bc;border-radius:18px;gap:8px;font-size:1rem;transition:background .2s,border-color .2s}
 .ss-photo-dropzone span{font-size:.9375rem;font-weight:500;line-height:1.5}
 .ss-photo-dropzone small{font-size:.8125rem;font-weight:500}
+.ss-photo-control{min-width:0;display:flex;flex-direction:column;gap:10px}
+.ss-photo-control .ss-photo-dropzone{flex:1}
+.ss-photo-preview{display:block;width:76px;height:76px;object-fit:cover;border-radius:15px}
+.ss-photo-preview-banner{width:160px;max-width:100%;height:76px;border-radius:10px}
+.ss-photo-remove{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 12px;border:1px solid #dba9bc;border-radius:12px;background:transparent;color:#a42149;font:inherit;font-size:.9375rem;font-weight:700;cursor:pointer}
+.ss-photo-remove:focus-visible{outline:3px solid #f8a6c2;outline-offset:2px}
+.ss-photo-remove:disabled{opacity:.6;cursor:wait}
+html[data-ss-theme="dark"] .ss-photo-remove{color:#ffb5cc;border-color:#986378}
 .ss-student-photo-controls .ss-photo-dropzone.is-dragging{background:#fce0eb;border-color:#b90e42}
 .ss-osu-badge{display:inline-flex;align-items:center;gap:12px;background:#ba0c2f;border-radius:10px;padding:10px 14px;color:#fff;font-size:.8125rem;font-weight:750;margin-bottom:12px}
 .ss-osu-badge img{width:32px;height:32px;object-fit:contain}

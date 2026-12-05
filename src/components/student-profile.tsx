@@ -96,6 +96,9 @@ export default function StudentProfile() {
   const [saving,setSaving] = useState(false);
   const [membership,setMembership] = useState<{osu_email_verified:boolean;osu_trial_expires_at:string|null;tier:string;billing_status:string;paid_until:string|null}|null>(null);
   const [dragging,setDragging] = useState<'avatar'|'banner'|null>(null);
+  const [processingPhotos,setProcessingPhotos] = useState<Partial<Record<'avatar'|'banner',boolean>>>({});
+  const [removedPhotos,setRemovedPhotos] = useState<Partial<Record<'avatar'|'banner',string>>>({});
+  const photoTickets = useRef({avatar:0,banner:0});
   const trialActive=Boolean(membership?.osu_email_verified && membership.osu_trial_expires_at && new Date(membership.osu_trial_expires_at).getTime()>Date.now());
   const memberActive=Boolean(membership?.tier==='student_plus'&&membership.billing_status==='active'&&membership.paid_until&&new Date(membership.paid_until).getTime()>Date.now());
   const trialEnd=membership?.osu_trial_expires_at?new Date(membership.osu_trial_expires_at).toLocaleDateString():'';
@@ -132,7 +135,7 @@ export default function StudentProfile() {
   };
   const save = async () => {
     const supabase = getSupabaseBrowserClient();
-    if (supabase && accountUserId) {
+    if (supabase && accountUserId && !saving && !processingPhotos.avatar && !processingPhotos.banner) {
       setSaving(true);
       try {
         const cloudPhoto = async (photo:string,field:'avatar'|'banner') => {
@@ -155,6 +158,7 @@ export default function StudentProfile() {
         if (error) throw error;
         setProfile({...profile,avatar,banner});
         setEditing(false);setSaved(true);
+        setRemovedPhotos({});
         setNotice('Saved securely to your student account.');
         window.dispatchEvent(new Event('sponsierra-auth-changed'));
       } catch (error) {setNotice(error instanceof Error?error.message:'Could not save to your account. Please try again.');}
@@ -164,9 +168,33 @@ export default function StudentProfile() {
     setNotice('Please sign in before saving your profile.');
   };
   const upload = async (file: File | undefined, field: 'banner' | 'avatar') => {
-    if (!file) return;
-    try { setField(field, await resizePhoto(file, field === 'avatar' ? 360 : 1400)); setNotice('Photo ready. Save your profile to keep it.'); }
-    catch (error) { setNotice(error instanceof Error ? error.message : 'Photo upload failed.'); }
+    if (!file || saving) return;
+    const ticket=++photoTickets.current[field];
+    setProcessingPhotos(current=>({...current,[field]:true}));
+    try {
+      const photo=await resizePhoto(file, field === 'avatar' ? 360 : 1400);
+      if(ticket!==photoTickets.current[field])return;
+      setField(field,photo);setRemovedPhotos(current=>({...current,[field]:undefined}));
+      setNotice('Photo ready. Save your profile to keep it.');
+    }
+    catch (error) { if(ticket===photoTickets.current[field])setNotice(error instanceof Error ? error.message : 'Photo upload failed.'); }
+    finally {if(ticket===photoTickets.current[field])setProcessingPhotos(current=>({...current,[field]:false}));}
+  };
+  const removePhoto = (field:'avatar'|'banner') => {
+    if(saving)return;
+    // Invalidate pending decoding so an image cannot reappear after removal.
+    photoTickets.current[field]++;
+    setProcessingPhotos(current=>({...current,[field]:false}));
+    if(profile[field])setRemovedPhotos(current=>({...current,[field]:profile[field]}));
+    setField(field,'');setDragging(null);
+    setNotice(`${field==='avatar'?'Profile':'Cover'} photo removed from this edit. Save your profile to apply the removal.`);
+  };
+  const undoPhotoRemoval = (field:'avatar'|'banner') => {
+    if(saving || !removedPhotos[field])return;
+    photoTickets.current[field]++;
+    setField(field,removedPhotos[field]!);
+    setRemovedPhotos(current=>({...current,[field]:undefined}));
+    setNotice('Photo restored. Save your profile to keep your changes.');
   };
   const beginEditing = () => { setVisitor(false); setEditing(true); setTimeout(() => editRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); };
 
@@ -204,10 +232,18 @@ export default function StudentProfile() {
     {editing && !visitor && <section className="ss-student-editor" ref={editRef}>
       <div className="ss-student-editor-heading"><div><span className="ss-eyebrow">PROFILE STUDIO</span><h3>Make this space yours.</h3><p>Add your university and team. Verified email badges are handled separately.</p></div><button onClick={() => setEditing(false)} aria-label="Close profile editor"><X size={19}/></button></div>
       <div className="ss-student-photo-controls">
-        {(['avatar','banner'] as const).map(field=><label key={field} className={`ss-photo-dropzone ${dragging===field?'is-dragging':''}`} onDragEnter={event=>{event.preventDefault();setDragging(field);}} onDragOver={event=>event.preventDefault()} onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setDragging(null);}} onDrop={event=>{event.preventDefault();setDragging(null);if(event.dataTransfer.files.length!==1){setNotice('Drop one image at a time.');return;}void upload(event.dataTransfer.files[0],field);}}><ImagePlus size={25}/><strong>{field==='avatar'?'Profile photo':'Cover photo'}</strong><span>Drop an image here or click to browse</span><small>JPG, PNG or WebP · Up to 8 MB</small><input aria-label={field==='avatar'?'Upload profile photo':'Upload cover photo'} type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>{void upload(event.target.files?.[0],field);event.target.value='';}}/></label>)}
+        {(['avatar','banner'] as const).map(field=><div key={field} className="ss-photo-control">
+          <label className={`ss-photo-dropzone ${dragging===field?'is-dragging':''}`} onDragEnter={event=>{event.preventDefault();if(!saving)setDragging(field);}} onDragOver={event=>event.preventDefault()} onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setDragging(null);}} onDrop={event=>{event.preventDefault();setDragging(null);if(event.dataTransfer.files.length!==1){setNotice('Drop one image at a time.');return;}void upload(event.dataTransfer.files[0],field);}}>
+            {profile[field]?<img className={`ss-photo-preview ss-photo-preview-${field}`} src={profile[field]} alt={field==='avatar'?'Selected profile photo':'Selected cover photo'}/>:<ImagePlus size={25}/>}
+            <strong>{field==='avatar'?'Profile photo':'Cover photo'}</strong><span>{processingPhotos[field]?'Preparing image…':profile[field]?'Drop another image or click to replace':'Drop an image here or click to browse'}</span><small>JPG, PNG or WebP · Up to 8 MB</small>
+            <input aria-label={field==='avatar'?'Upload profile photo':'Upload cover photo'} type="file" accept="image/jpeg,image/png,image/webp" disabled={saving} onChange={event=>{void upload(event.target.files?.[0],field);event.target.value='';}}/>
+          </label>
+          {(profile[field]||processingPhotos[field])&&<button type="button" className="ss-photo-remove" disabled={saving} onClick={()=>removePhoto(field)}><X size={16}/>{processingPhotos[field]?`Cancel ${field==='avatar'?'profile':'cover'} photo upload`:`Remove ${field==='avatar'?'profile':'cover'} photo`}</button>}
+          {!profile[field]&&removedPhotos[field]&&<button type="button" className="ss-photo-remove" disabled={saving} onClick={()=>undoPhotoRemoval(field)}>Undo {field==='avatar'?'profile':'cover'} photo removal</button>}
+        </div>)}
       </div>
       <div className="ss-student-editor-fields">{EDIT_FIELDS.map(field => <label className={field.wide ? 'is-wide' : ''} key={field.key}><span>{field.label}</span>{field.multiline ? <textarea rows={4} value={profile[field.key]} placeholder={field.placeholder} onChange={event => setField(field.key, event.target.value)}/> : <input type={field.key === 'contact' ? 'email' : 'text'} value={profile[field.key]} maxLength={field.key === 'bio' ? 600 : 280} placeholder={field.placeholder} onChange={event => setField(field.key, event.target.value)}/>}</label>)}</div>
-      <div className="ss-student-editor-foot"><button className="ss-button ss-button-red" onClick={()=>{void save();}} disabled={saving}><Save size={17}/>{saving?'Saving securely…':'Save student profile'}</button><span>{accountUserId?'Your information saves to your private student account. Uploaded profile pictures have publicly accessible URLs.':'Your details and photos remain in this browser until you sign in with a connected account.'}</span></div>
+      <div className="ss-student-editor-foot"><button className="ss-button ss-button-red" onClick={()=>{void save();}} disabled={saving||processingPhotos.avatar||processingPhotos.banner}><Save size={17}/>{saving?'Saving securely…':'Save student profile'}</button><span>{accountUserId?'Save to keep your changes, including photo removals. Uploaded profile pictures have publicly accessible URLs.':'Your details and photos remain in this browser until you sign in with a connected account.'}</span></div>
     </section>}
 
     <div className="ss-student-layout">

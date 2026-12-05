@@ -6,6 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "preview_urls": false,
+  "send_email": [{ "name": "AUTH_EMAIL" }],
   "vars": { "AUTH_ENABLED": "false", "AUTH_ORIGIN": "https://auth.invalid" },
   "d1_databases": [{ "binding": "DB", "database_name": "sponsierra-db", "database_id": "57b14a09-cb33-4656-9997-c28d7c355f2f", "migrations_dir": "migrations" }],
   "observability": { "enabled": true, "head_sampling_rate": 0.1, "logs": { "invocation_logs": false }, "traces": { "enabled": true, "head_sampling_rate": 0.1 } }
