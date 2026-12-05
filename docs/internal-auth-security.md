@@ -6,7 +6,7 @@ Use Better Auth (pinned 1.7.29) on Workers with D1 rather than writing a new ses
 
 ## Required implementation and acceptance gates
 
-- Email plus 15–128 character passphrase; confirmation on signup/reset. Allow spaces, paste and password managers. Printable ASCII restriction follows the founder's explicit preference; it is stricter than NIST's recommended Unicode support and is not an extra security guarantee. No forced character mixtures or periodic changes.
+- Email plus 12–128 character passphrase (updated at the founder's request); confirmation on signup/reset. Mandatory MFA is required before access. Allow spaces, paste and password managers. Printable ASCII restriction follows the founder's explicit preference; it is stricter than NIST's recommended Unicode support and is not an extra security guarantee. No forced character mixtures or periodic changes.
 - Reject known compromised/common/context-specific secrets before storing credentials; breach-service failures block creation/change with an actionable message. Current prefix lookup is tested with mocks, not live accounts. Add a local common/context blocklist and bounded streamed response before production.
 - Prefer Argon2id at OWASP parameters. Workers currently does not implement native Argon2. Evaluate native scrypt at an OWASP-listed equivalent parameter set (for example N=32768,r=8,p=3) with unique random salts, versioned parameters and timing-safe verification. Benchmark in actual Workers; never lower cost merely to pass a free-tier CPU limit. Budget and runtime feasibility are cutover gates.
 - Map the credential column to credential_digest. Naming is descriptive, not protection. Never store plaintext/reversible passwords, confirmation values, hashes or TOTP seeds in Notion or logs.

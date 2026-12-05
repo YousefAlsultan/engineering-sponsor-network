@@ -4,9 +4,11 @@ import { validatePassphrase, isCompromised } from '../src/policy.ts';
 
 test('length, confirmation and requested character restrictions', () => {
   assert.ok(validatePassphrase('short'));
+  assert.ok(validatePassphrase('a'.repeat(11)));
+  assert.equal(validatePassphrase('a'.repeat(12)), null);
   assert.equal(validatePassphrase('a long passphrase', 'a long passphrase'), null);
   assert.ok(validatePassphrase('a long passphrase', 'a long passphrase '));
-  for (const value of ['a long passphrase😀', 'a long passphrase١', 'a long passphrase\n', ' '.repeat(15), 'a'.repeat(129)]) assert.ok(validatePassphrase(value));
+  for (const value of ['a long passphrase😀', 'a long passphrase١', 'a long passphrase\n', ' '.repeat(12), 'a'.repeat(129)]) assert.ok(validatePassphrase(value));
   assert.equal(validatePassphrase('a'.repeat(128)), null);
 });
 test('breach lookup sends only prefix, rejects matching breach, ignores padding', async () => {
