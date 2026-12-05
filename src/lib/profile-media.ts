@@ -1,6 +1,13 @@
 export type PhotoSet = {avatar:string;banner:string};
 export const PROFILE_MEDIA_BUCKET='student-profile-media';
 
+// Coordinate saves and cleanup across tabs sharing the browser's retry queue.
+export function withProfileMediaLock<T>(owner:string,action:()=>Promise<T>):Promise<T> {
+  if(typeof navigator!=='undefined' && navigator.locks)
+    return navigator.locks.request(`sponsierra-profile-media:${owner}`,action);
+  return action();
+}
+
 export function ownedPhotoKey(value:string,projectUrl:string,owner:string):string|null {
   try {
     const url=new URL(value),base=new URL(projectUrl);

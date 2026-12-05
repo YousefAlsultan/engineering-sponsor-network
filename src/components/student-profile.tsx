@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BadgeCheck, BookOpen, Camera, Check, ChevronRight, CircleUserRound, GraduationCap, HeartHandshake, ImagePlus, LockKeyhole, MapPin, Pencil, Plus, Save, School, ShieldCheck, Sparkles, Stars, UserRound, Users, X } from 'lucide-react';
 import StudentUpdates from './student-updates';
 import { getSupabaseBrowserClient, supabaseUrl } from '@/lib/supabase-browser';
-import { cleanUnusedPhotos, saveProfileMedia, type PhotoSet } from '@/lib/profile-media';
+import { cleanUnusedPhotos, saveProfileMedia, withProfileMediaLock, type PhotoSet } from '@/lib/profile-media';
 import { profileMediaStore } from '@/lib/supabase-profile-media';
 
 export const STUDENT_PROFILE_KEY = 'sponsierra-student-profile-v1';
@@ -173,7 +173,7 @@ export default function StudentProfile() {
           }).eq('user_id',accountUserId).eq('avatar_url',before.avatar).eq('banner_url',before.banner).select('user_id').single();
           if(error)throw new Error('Your profile could not be saved. If another tab changed your photos, refresh before trying again.');
         });
-        const result=await saveProfileMedia({before:storedPhotos.current,draft:{avatar:profile.avatar,banner:profile.banner},owner:accountUserId,projectUrl:supabaseUrl,store,pending:pendingCleanup.current,remember:keys=>rememberCleanup(accountUserId,keys)});
+        const result=await withProfileMediaLock(accountUserId,()=>saveProfileMedia({before:storedPhotos.current,draft:{avatar:profile.avatar,banner:profile.banner},owner:accountUserId,projectUrl:supabaseUrl,store,pending:pendingCleanup.current,remember:keys=>rememberCleanup(accountUserId,keys)}));
         const {avatar,banner}=result.photos;
         storedPhotos.current=result.photos;
         setProfile({...profile,avatar,banner});
@@ -193,7 +193,7 @@ export default function StudentProfile() {
     setCleaningPhotos(true);
     try {
       const store=profileMediaStore(client,accountUserId,async()=>{throw new Error('Cleanup cannot change profiles.');});
-      const pending=await cleanUnusedPhotos(pendingCleanup.current,store,supabaseUrl,accountUserId);
+      const pending=await withProfileMediaLock(accountUserId,()=>cleanUnusedPhotos(pendingCleanup.current,store,supabaseUrl,accountUserId));
       rememberCleanup(accountUserId,pending);
       setNotice(pending.length?'Photo cleanup could not finish. Check your connection and retry.':'Unused pictures have been removed from profile storage.');
     } finally {setCleaningPhotos(false);}
