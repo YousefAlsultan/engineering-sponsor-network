@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Compass, CreditCard, GraduationCap, Heart, Info, LayoutGrid, Menu, MessageSquare, Moon, Orbit, Sparkles, Sun } from 'lucide-react';
 import StudentAvatarMenu from './student-avatar-menu';
+import ProductLogo from './product-logo';
 
 const NAV = [
   {href:'/', title:'Discover', icon:Compass},
@@ -15,7 +16,7 @@ const NAV = [
 ];
 
 function Brand({small=false}: {small?:boolean}) {
-  return <span className="ss-brand"><span className="ss-brand-symbol"><Orbit size={small?18:21} strokeWidth={2.2}/></span>{!small&&<span>Spon<span className="ss-brand-accent">Sierra</span></span>}</span>;
+  return <ProductLogo compact={small}/>;
 }
 
 export default function SponSierraShell({children}:{children:React.ReactNode}) {
@@ -44,7 +45,7 @@ export default function SponSierraShell({children}:{children:React.ReactNode}) {
     <aside className={`ss-sidebar ${mobile?'ss-mobile-open':''}`}>
       <div className="ss-sidebar-head"><Link href="/" aria-label="SponSierra home" onClick={()=>setMobile(false)}><Brand small={collapsed}/></Link><button className="ss-sidebar-toggle" onClick={()=>setCollapsed(!collapsed)} aria-label={collapsed?'Expand navigation':'Collapse navigation'}>{collapsed?<ChevronRight size={17}/>:<ChevronLeft size={17}/>}</button></div>
       <div className="ss-nav-label">WORKSPACE</div>
-      <nav className="ss-nav">{NAV.map(item=><Link key={item.href} href={item.href} onClick={()=>setMobile(false)} title={item.title} className={`ss-nav-item ${path===item.href?'is-active':''}`}><item.icon size={19}/><span>{item.title}</span>{item.href==='/match'&&<i className="ss-nav-new">NEW</i>}</Link>)}</nav>
+      <nav className="ss-nav">{NAV.map(item=><Link key={item.href} href={item.href} onClick={()=>setMobile(false)} title={item.title} className={`ss-nav-item ${(path===item.href||(item.href==='/sponsors'&&path.startsWith('/sponsors/')))?'is-active':''}`}><item.icon size={19}/><span>{item.title}</span>{item.href==='/match'&&<i className="ss-nav-new">NEW</i>}</Link>)}</nav>
       <div className="ss-sidebar-bottom">
         <div className="ss-nav-label">SPONSIERRA</div>
         <Link href="/about" title="About SponSierra" onClick={()=>setMobile(false)} className={`ss-nav-item ${path==='/about'?'is-active':''}`}><Info size={19}/><span>About SponSierra</span></Link>

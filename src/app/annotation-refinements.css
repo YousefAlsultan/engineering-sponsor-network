@@ -35,4 +35,18 @@ html[data-ss-theme=dark] .ss-directory-tabs button{background:#2e253a;color:#ded
 .ss-sidebar-bottom{display:block}.ss-sidebar-bottom>.ss-nav-item{margin-bottom:12px}
 .ss-sponsor-card .ss-card-status{font-size:.6875rem}
 @media(min-width:761px){.ss-sponsor-card.ss-sponsor-list{height:276px;min-height:276px}}
+.ss-sidebar{background:linear-gradient(165deg,#fafbfd 0%,#edf0f4 65%,#e6eaf0 100%);border-right:1px solid #d7dce4;box-shadow:8px 0 28px #26334a08}
+.ss-sidebar::before{filter:grayscale(1) brightness(.3);opacity:.08}
+.ss-sidebar .ss-nav-label,.ss-sidebar-bottom .ss-nav-label{color:#596372}
+.ss-sidebar .ss-nav-item{background:#ffffffb8;border:1px solid #d8dfe7;color:#3d4858;box-shadow:0 3px 12px #25354b05,inset 0 1px 0 #fff;backdrop-filter:blur(6px)}
+.ss-sidebar .ss-nav-item:hover{background:#fff;color:#b80020;border-color:#e6aeb9;box-shadow:0 6px 16px #8f213013;transform:translateX(3px)}
+.ss-sidebar .ss-nav-item.is-active,.ss-sidebar .ss-nav-item.is-active:hover{background:linear-gradient(115deg,#b8001b,#d61935);color:#fff;border-color:#c10c29;box-shadow:0 7px 18px #bc07252b}
+.ss-sidebar .ss-nav-item.is-active .ss-nav-new{background:#fff;color:#b80020}
+.ss-sidebar .ss-sidebar-foot{color:#5e6a79;border-color:#d4dbe4}
+.ss-sidebar .ss-sidebar-toggle{background:#fff;border:1px solid #d4dbe4;color:#566172;box-shadow:0 3px 9px #25354b0a}
+.ss-sidebar .ss-sidebar-toggle:hover{background:#bd0826;color:#fff;border-color:#bd0826;box-shadow:0 4px 12px #bc07252b}
+.ss-sidebar .ss-product-logo{filter:none!important}
+.ss-sidebar-head>a{flex:1;min-width:0}.ss-product-logo{display:block;width:100%;max-width:194px;padding:8px;border-radius:11px;background:#fff;box-sizing:border-box}.ss-product-logo svg{display:block;width:100%;height:36px}.ss-product-logo-compact{width:42px;padding:5px}.ss-product-logo-compact svg{height:34px}.ss-hero-product-logo{width:min(360px,90%);margin:0 0 28px}.ss-hero-product-logo .ss-product-logo{max-width:none;padding:14px 18px;border-radius:14px;box-shadow:0 8px 30px #00000018}.ss-hero-product-logo svg{height:auto;aspect-ratio:1880/380}
 
+.ss-product-logo,.ss-hero-product-logo .ss-product-logo{background:transparent;box-shadow:none;border-radius:0}.ss-sidebar .ss-product-logo{filter:drop-shadow(0 0 1px #ffffffc0)}
+.ss-sidebar .ss-product-logo{filter:brightness(1.9) drop-shadow(0 1px 2px #00000020)}html[data-ss-theme=dark] .ss-hero-product-logo{filter:brightness(1.9)}

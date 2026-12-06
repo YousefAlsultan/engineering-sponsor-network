@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, CheckCircle2, Compass, Cpu, Factory, Filter, 
 import type { SponsorRecord } from '@/lib/sponsor-model';
 import { asList, asText, isArchived } from '@/lib/sponsor-view';
 import SponsorCard from './sponsierra-card';
+import ProductLogo from './product-logo';
 import SponDropdown from './sponsierra-dropdown';
 import { useSavedSponsors } from './saved-sponsors-provider';
 
@@ -65,7 +66,7 @@ export default function Marketplace({records,compact=false,savedOnly:initialSave
       <div className="ss-hero-grid"/>
       <BlueprintScene/>
       <div className="ss-hero-content">
-        <span className="ss-hero-name" aria-label="SponSierra">Spon<span>Sierra</span></span>
+        <div className="ss-hero-product-logo"><ProductLogo/></div>
         <h1>Your next breakthrough<br/><em>deserves backing.</em></h1>
         <p>Find the support your team needs to design, build, compete, and push boundaries.</p>
         <div className="ss-hero-buttons"><Link href="#opportunities" className="ss-button ss-button-white"><Compass size={17}/> Explore opportunities <ArrowRight size={17}/></Link><Link href="/match" className="ss-button ss-button-glass"><Sparkles size={17}/> Find my sponsor fit <ArrowRight size={17}/></Link></div>

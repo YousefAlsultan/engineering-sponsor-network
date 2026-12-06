@@ -2,7 +2,7 @@
 
 Current implementation: SponSierra on Cloudflare Workers, D1, private R2 and Cloudflare Email Service. Supabase, Notion and Clerk are no longer runtime providers. The older prototype notes below are historical design references.
 
-Account registration is deliberately disabled in the deployed Worker until sender-domain verification, live email tests and production CPU/budget checks pass. See [the production audit](docs/cloudflare-production-audit-2026-12-05.md) for verified results and remaining blockers. The founder chose a fresh account database; old accounts are not imported.
+Account registration is available as an owner-only trial using the privately configured, Cloudflare-verified owner email. Public registration remains unavailable on the free email plan. See [the annotation release notes](docs/annotation-changes.md) and [the production audit](docs/cloudflare-production-audit-2026-12-05.md) for verified results and remaining live-account checks. The founder chose a fresh account database; old accounts are not imported.
 
 Run `pnpm install`, `pnpm run build`, and `pnpm --filter sponsierra-auth-worker run typecheck`. The root build emits Next static assets in `out/` and the ChatGPT Sites proxy Worker in `dist/server/`. The application Worker is configured in `auth-worker/wrangler.jsonc`. Never overwrite the existing authentication secret when deploying; its private backup is outside this repository.
 

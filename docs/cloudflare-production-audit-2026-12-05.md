@@ -1,5 +1,7 @@
 # Cloudflare production-readiness audit — December 5, 2026
 
+Subsequent release: the domain cutover completed and an owner-only account trial is now enabled. Public registration remains unavailable. See [current annotation release notes](annotation-changes.md); the disabled-registration findings below record the earlier audit checkpoint.
+
 Result: Cloudflare-only application runtime prepared and deployed to the workers.dev preview. Full production readiness is NOT confirmed. Public registration and email sending remain disabled. Do not retire the original Supabase or Notion services yet.
 
 The founder's latest instruction supersedes importing old users: start fresh and keep originals/backups. No original service or records were deleted. The old migration database and media bucket remain separate archives, not live dependencies.

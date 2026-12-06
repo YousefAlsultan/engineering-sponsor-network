@@ -1,5 +1,7 @@
 # Browser annotation release
 
+Branding: the supplied original PNG is preserved in public/brand. A built-in image-generation edit removes only its background; the transparent PNG has verified alpha ranging from 0 to 255. It is used in the sidebar and homepage, with a compact ribbon crop and a matching vector browser icon. The sidebar uses a light neutral surface, subtle contour lines, dark labels and red active states for logo contrast. Browser review confirmed expanded and collapsed layouts.
+
 Implemented all requested visual annotations: geography removed from the active public sponsor export and matching model; shared aligned card tracks; fixed match-score header; stronger status/action contrast; consistent sponsor-detail sections with jump links; Saved sponsors integrated into directory controls; spacious signed-out shortlist gate; Pricing removed from navigation with an unavailable page for old links; trust strip removed; sidebar heading spacing matched; feedback eyebrow removed and questions gated until sign-in; interactive About history and developer section; System Online 2026 sidebar text.
 
 All 27 records remain in the public export, including archived records. The default directory hides archived listings until the archived filter is selected. Geography removal does not imply that every sponsor accepts every student; official eligibility requirements still apply. Historical backups and source snapshots were not modified.
