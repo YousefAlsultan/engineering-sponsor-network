@@ -10,8 +10,8 @@ export function withProfileMediaLock<T>(owner:string,action:()=>Promise<T>):Prom
 
 export function ownedPhotoKey(value:string,projectUrl:string,owner:string):string|null {
   try {
-    const url=new URL(value),base=new URL(projectUrl);
-    const prefix=`/storage/v1/object/public/${PROFILE_MEDIA_BUCKET}/`;
+    const url=new URL(value,projectUrl),base=new URL(projectUrl);
+    const prefix='/api/media/';
     if(url.origin!==base.origin || url.username || url.password || !url.pathname.startsWith(prefix))return null;
     const key=decodeURIComponent(url.pathname.slice(prefix.length));
     const [folder,file,...rest]=key.split('/');

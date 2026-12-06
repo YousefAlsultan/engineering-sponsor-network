@@ -834,7 +834,7 @@ html[data-ss-theme="dark"] .ss-hero-orb:after{border-color:rgba(255,255,255,.12)
 }
 @media(prefers-reduced-motion:reduce){.ss-hero-orb:before{animation:none}}
 
-/* Real account entry (activates only after the founder connects Supabase). */
+/* Account entry; availability is checked against the Cloudflare Worker. */
 .ss-auth-page{min-height:calc(100vh - 146px);padding:36px clamp(18px,6vw,70px) 85px;background:radial-gradient(ellipse at 84% 0%,rgba(196,35,75,.13),transparent 42%),#f7f5f7}
 .ss-auth-back{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#a51843;margin-bottom:34px}
 .ss-auth-back:hover{text-decoration:underline}

@@ -1,14 +1,14 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getSupabaseBrowserClient } from '@/lib/supabase-browser';
+import { getCloudflareClient } from '@/lib/cloudflare-browser';
 
-// Static pages contain no account data. Supabase RLS enforces data access.
+// Static pages contain no account data. The Worker enforces MFA and ownership.
 export default function AccountRequired({children}:{children:React.ReactNode}) {
   const router = useRouter();
   const [allowed,setAllowed] = useState(false);
   useEffect(()=>{
-    const client=getSupabaseBrowserClient();
+    const client=getCloudflareClient();
     let active=true;
     const check=async()=>{
       const result=await client?.auth.getUser();

@@ -1,5 +1,15 @@
 # Engineering Sponsor Network
 
+Current implementation: SponSierra on Cloudflare Workers, D1, private R2 and Cloudflare Email Service. Supabase, Notion and Clerk are no longer runtime providers. The older prototype notes below are historical design references.
+
+Account registration is deliberately disabled in the deployed Worker until sender-domain verification, live email tests and production CPU/budget checks pass. See [the production audit](docs/cloudflare-production-audit-2026-12-05.md) for verified results and remaining blockers. The founder chose a fresh account database; old accounts are not imported.
+
+Run `pnpm install`, `pnpm run build`, and `pnpm --filter sponsierra-auth-worker run typecheck`. The root build emits Next static assets in `out/` and the ChatGPT Sites proxy Worker in `dist/server/`. The application Worker is configured in `auth-worker/wrangler.jsonc`. Never overwrite the existing authentication secret when deploying; its private backup is outside this repository.
+
+Live Cloudflare preview: https://sponsierra-app.sponsierra-platform.workers.dev/
+
+Historical prototype documentation follows.
+
 Engineering Sponsor Network is a sponsorship-discovery platform for **university engineering teams**.
 
 This repository is the engineering handoff for the current Softr prototype. Its first job is to preserve the current Softr website faithfully so Codex can rebuild or extend it without guessing.

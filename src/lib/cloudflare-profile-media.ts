@@ -1,7 +1,7 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { CloudflareClient } from './cloudflare-browser';
 import { PROFILE_MEDIA_BUCKET, type MediaStore, type PhotoSet } from './profile-media.ts';
 
-export function profileMediaStore(client:SupabaseClient,owner:string,commit:MediaStore['commit']):MediaStore {
+export function profileMediaStore(client:CloudflareClient,owner:string,commit:MediaStore['commit']):MediaStore {
   const bucket=client.storage.from(PROFILE_MEDIA_BUCKET);
   return {
     publicUrl:key=>bucket.getPublicUrl(key).data.publicUrl,

@@ -1,0 +1,10 @@
+import {createHash} from 'node:crypto';
+import {mkdir,writeFile} from 'node:fs/promises';
+const source='https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/Common-Credentials/10k-most-common.txt';
+const response=await fetch(source);if(!response.ok)throw new Error('Could not retrieve the public common-password list.');
+const values=(await response.text()).split(/\r?\n/).map(value=>value.trim().toLowerCase()).filter(Boolean);
+values.push('passwordpassword','password123456','qwerty123456','123456789012','1234567890123456','sponsierra2026','sponsierra123','letmeinletmein','iloveyou12345');
+const hashes=[...new Set(values.map(value=>createHash('sha256').update(value).digest('hex')))];
+await mkdir(new URL('../data/',import.meta.url),{recursive:true});
+await writeFile(new URL('../data/common-password-digests.json',import.meta.url),JSON.stringify(hashes));
+console.log(JSON.stringify({source,entries:hashes.length}));

@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS profiles(user_id TEXT PRIMARY KEY REFERENCES auth_users(id) ON DELETE CASCADE,payload TEXT NOT NULL CHECK(json_valid(payload)),updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS affiliations(user_id TEXT NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,kind TEXT NOT NULL CHECK(kind IN('university','organization')),name TEXT NOT NULL,verified INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(user_id,kind));
+CREATE TABLE IF NOT EXISTS memberships(user_id TEXT PRIMARY KEY REFERENCES auth_users(id) ON DELETE CASCADE,tier TEXT NOT NULL DEFAULT 'free',created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS saved_sponsors(user_id TEXT NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,sponsor_id TEXT NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(user_id,sponsor_id));
+CREATE TABLE IF NOT EXISTS student_posts(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,body TEXT NOT NULL,created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS posts_owner ON student_posts(user_id,created_at);
+CREATE TABLE IF NOT EXISTS software_feedback(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,title TEXT NOT NULL,category TEXT NOT NULL,message TEXT NOT NULL,created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS student_activity(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,event_type TEXT NOT NULL,occurred_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS session_assurance(session_id TEXT PRIMARY KEY REFERENCES auth_sessions(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,verified_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS assurance_user ON session_assurance(user_id);
+CREATE TABLE IF NOT EXISTS consumed_factors(user_id TEXT NOT NULL,digest TEXT NOT NULL,expires_at INTEGER NOT NULL,PRIMARY KEY(user_id,digest));
+CREATE TABLE IF NOT EXISTS media_objects(object_key TEXT PRIMARY KEY,user_id TEXT NOT NULL,created_at INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'staged');
+CREATE INDEX IF NOT EXISTS media_owner ON media_objects(user_id);
+CREATE TABLE IF NOT EXISTS request_limits(key TEXT PRIMARY KEY,attempts INTEGER NOT NULL,window_start INTEGER NOT NULL);

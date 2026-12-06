@@ -1,0 +1,21 @@
+{
+  "domain":"sponsierra.com",
+  "observed_at":"2026-12-05",
+  "registrar":"Squarespace",
+  "original_nameservers":["nsc1.squarespacedns.com","nsc2.squarespacedns.com","nsc3.squarespacedns.com","nsc4.squarespacedns.com"],
+  "original_dnssec_enabled":true,
+  "original_forward":"https://www.theframeworkscompany.com/project-shutdown",
+  "custom_records":[],
+  "records":[
+    {"type":"CNAME","name":"_domainconnect","content":"_domainconnect.domains.squarespace.com","ttl":3600},
+    {"type":"TXT","name":"@","content":"v=spf1 -all","ttl":14400},
+    {"type":"TXT","name":"_dmarc","content":"v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s","ttl":14400},
+    {"type":"TXT","name":"_domainkey","content":"v=DKIM1; p=","ttl":14400},
+    {"type":"A","name":"@","content":"198.185.159.144","ttl":14400},
+    {"type":"A","name":"@","content":"198.185.159.145","ttl":14400},
+    {"type":"A","name":"@","content":"198.49.23.144","ttl":14400},
+    {"type":"A","name":"@","content":"198.49.23.145","ttl":14400}
+  ],
+  "target_nameservers":["finley.ns.cloudflare.com","sharon.ns.cloudflare.com"],
+  "notes":"Observed in the authenticated Squarespace domain UI. Do not alter registrant, ownership, domain lock or renewal. DNSSEC transition requires confirmation before weakening its existing protection. Restore original nameservers and verify Squarespace forwarding for rollback. Existing Squarespace records/forward were not deleted."
+}

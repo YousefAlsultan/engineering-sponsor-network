@@ -1,0 +1,56 @@
+# Cloudflare production-readiness audit — December 5, 2026
+
+Result: Cloudflare-only application runtime prepared and deployed to the workers.dev preview. Full production readiness is NOT confirmed. Public registration and email sending remain disabled. Do not retire the original Supabase or Notion services yet.
+
+The founder's latest instruction supersedes importing old users: start fresh and keep originals/backups. No original service or records were deleted. The old migration database and media bucket remain separate archives, not live dependencies.
+
+| Check | Verified result | Limit |
+| --- | --- | --- |
+| New account database | sponsierra-accounts-v2, a0f397dc-a5c6-4891-81f1-eb00e7559dbd; auth, profile, affiliations, memberships and application-data tables created | Zero real users/profiles/affiliations/memberships imported or created in the remote database |
+| D1 integrity | quick_check=ok; foreign_key_check returned no violations | Fresh database, not reconciliation of old user records |
+| New media storage | Private sponsierra-media-v2; remote listing empty | Old pictures deliberately not attached to new accounts |
+| Original migrated avatar | 20,244 bytes; SHA256 985d47fec3d707178e85224cfa89f76cf928cd31925f8f054810b620f887c2af | Retained in old archive bucket |
+| Original migrated banner | 41,083 bytes; SHA256 7a787b161034a7300b315ab0471ac660a6cd30a5f520a9c4e017bbe00f1bb224 | Retained in old archive bucket |
+| Registration/verification | Local end-to-end test passes password confirmation, verified-email requirement and code delivery to a local mail simulator | Real delivery through Cloudflare has NOT been verified |
+| Password storage | Salted scrypt N=32768,r=8,p=3; timing-safe verification; credential_digest column; 12–128 printable ASCII characters; local common-password blocklist | Live Workers free-plan KDF CPU/concurrency benchmark remains a release gate |
+| MFA | Local bundled-Worker test passes RFC 6238 TOTP enrollment, independent code generation, replay rejection and recovery-code single use | No human authenticator-app device enrollment was performed |
+| Sessions | Local test passes sign-out, password-reset revocation and denial of pre-MFA sessions after enrollment; assurance is tied to session ID and expires after 12 hours | Cookies are HttpOnly, Secure on HTTPS, SameSite=Lax; no tokens exposed in browser responses or localStorage |
+| Permissions | Local tests reject cross-origin writes, unauthenticated/MFA-incomplete data access, another account's media key and non-admin access; client-supplied owner IDs do not control backend ownership | Admin requires a verified email matching the private ADMIN_EMAIL binding |
+| Affiliations/memberships | Local tests verify university/organization affiliations and free membership for new accounts | Self-declared affiliation is not university-verified status |
+| Pictures | Local real R2 binding test verifies byte round-trip, rejects active-file deletion and physically removes a picture after profile removal | Hourly sweep retries abandoned uploads; existing archive backups remain preserved |
+| Feedback/saves | Local tests verify per-account saved sponsors and D1 feedback persistence | Live real-user writes intentionally not exercised while registration is disabled |
+| Runtime providers | Removed frontend SDK/client and production environment keys for Supabase; no Notion or Clerk calls; optional OAuth connectors excluded from Worker bundle; library telemetry disabled | Better Auth is self-hosted code, not an external auth service |
+| Sponsor listings | All 27 public records remain in the static export | Official program links are external links, not runtime integrations |
+| Deployment | Cloudflare Worker sponsierra-app, native assets, fresh D1/R2 bindings, private secret bindings and hourly media sweep | Live /api/status returns provider=cloudflare and ready=false |
+| Domain | Free Cloudflare zone 623fca7b41921701e428d9ac70d96c87 created; apex and www attached to Worker; existing email/security DNS staged | Zone is pending until nameserver cutover; sponsierra.com still serves its old Squarespace forwarding |
+| DNS backup | Full authenticated Squarespace DNS view recorded in domain-dns-rollback.json; protected local copy has matching SHA256 | Original DNSSEC is enabled; its transition requires confirmation before temporary weakening |
+| Billing | Dashboard shows Workers Free active; observed cost $0.00, with no usage data yet available; R2 billing-enabled plan remains unchanged | No guaranteed account-wide cap; R2 remains pay-as-you-go beyond its free allowance |
+
+Fresh D1 storage observed: 204,800 bytes; old archive D1: 372,736 bytes. Original archived R2 images total 61,327 bytes; new R2 bucket is empty. Native static assets are approximately 6 MB and are served by Workers Assets, not R2. These measured storage quantities are below the documented free allowances. This is not a promise about future traffic or the final invoice.
+
+## Required involvement and release gates
+
+1. Domain cutover: Squarespace currently has DNSSEC enabled. Transition the old DS/signing configuration safely, change nameservers to finley.ns.cloudflare.com and sharon.ns.cloudflare.com, verify authoritative DNS/HTTPS, then configure Cloudflare DNSSEC with the new DS at Squarespace. Keep registrar, registrant, domain lock and renewal unchanged. Do not cut over with stale old-provider DS records.
+2. Email: onboarding returned Active zone required. Once the zone is active, onboard sponsierra.com for Cloudflare Email Sending and verify delivery. Workers Free permits only pre-verified recipients; public signup emails require Workers Paid. No paid upgrade is authorized by the free-tier request. Public registration must stay disabled until this conflict is resolved.
+3. Authentication: benchmark the configured password KDF on the actual deployed runtime without reducing its security cost. Complete live email verification, recovery and authenticator enrollment tests before setting AUTH_ENABLED and EMAIL_ENABLED true.
+4. Billing: verify metered usage once dashboard reporting becomes available. Alerts are not an account-wide hard stop; no $5 cap or guaranteed-zero invoice is claimed.
+
+## Backups and rollback
+
+Original Supabase/Notion services, staged old D1/R2 archives and DPAPI-encrypted exports remain intact. Existing ignored legacy environment configuration was archived outside the repository without reading or printing it. A newly generated backend secret was saved in a restricted DPAPI backup and its restored SHA256 matched the deployed input. DPAPI recovery requires the same Windows user; arrange an independently protected portable key backup before production launch.
+
+The previous ChatGPT Site version 23 remains a rollback target with its archive. Rollback to that version intentionally restores the older Supabase-based runtime, so it is an emergency fallback rather than a Cloudflare-only release. Original services must remain available for that option. Cloudflare Worker code versions and Git history preserve source rollback; database state must be handled separately. D1 Time Travel is automatically available for 7 days on Workers Free. No destructive restore was performed on the remote database.
+
+The new database is empty and its complete creation schema is checked into auth-worker/migrations. Local end-to-end tests recreate that schema in an isolated D1 instance. Never point local tests at production bindings.
+
+Retirement decision: NO for Supabase and NO for Notion at this stage. Their removal from runtime does not prove production account readiness or complete the domain/email cutover. Do not delete them.
+
+Sources checked:
+
+- https://developers.cloudflare.com/workers/platform/pricing/
+- https://developers.cloudflare.com/d1/platform/pricing/
+- https://developers.cloudflare.com/r2/pricing/
+- https://developers.cloudflare.com/email-service/platform/pricing/
+- https://developers.cloudflare.com/d1/reference/time-travel/
+- https://pages.nist.gov/800-63-4/sp800-63b.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html

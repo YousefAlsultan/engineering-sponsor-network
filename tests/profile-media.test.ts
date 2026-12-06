@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanUnusedPhotos, ownedPhotoKey, saveProfileMedia, type MediaStore, type PhotoSet } from '../src/lib/profile-media.ts';
 
-const projectUrl='https://example.supabase.co',owner='test-owner';
-const url=(key:string)=>`${projectUrl}/storage/v1/object/public/student-profile-media/${key}`;
+const projectUrl='https://sponsierra.example',owner='test-owner';
+const url=(key:string)=>`${projectUrl}/api/media/${key}`;
 const initial={avatar:url(`${owner}/avatar.jpg`),banner:url(`${owner}/banner.jpg`)};
 function fixture() {
   let current={...initial};

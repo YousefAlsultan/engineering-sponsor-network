@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { X } from 'lucide-react';
-import { getSupabaseBrowserClient } from '@/lib/supabase-browser';
+import { getCloudflareClient } from '@/lib/cloudflare-browser';
 
 type SavedSponsors = { saved: string[]; ready: boolean; userId: string | null; pending: string[]; loadError: boolean; toggleSave: (id: string) => Promise<void>; retry: () => void };
 const Context = createContext<SavedSponsors | null>(null);
@@ -23,7 +23,7 @@ export function SavedSponsorsProvider({ children }: { children: ReactNode }) {
   const reload = useRef<() => void>(() => {});
 
   useEffect(() => {
-    const client = getSupabaseBrowserClient();
+    const client = getCloudflareClient();
     if (!client) { setReady(true); setLoadError(true); return; }
     let active = true;
     const reset = (id: string | null) => {
@@ -59,7 +59,7 @@ export function SavedSponsorsProvider({ children }: { children: ReactNode }) {
     const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
       const id = session?.user.id ?? null;
       if (id !== owner.current) reset(id);
-      // Run database requests outside Supabase's auth callback lock.
+      // Keep database requests outside the auth-change callback.
       setTimeout(() => { if (active) void load(); }, 0);
     });
     const focus = () => { if (!busy.current.size) void load(); };
@@ -73,7 +73,7 @@ export function SavedSponsorsProvider({ children }: { children: ReactNode }) {
       setNeedsSignIn(true); setNotice('Sign in to save sponsors to your account. This sponsor has not been saved.'); return;
     }
     if (loadError) { setNeedsSignIn(false); setNotice('Your saved sponsors could not be loaded. Open Saved sponsors and try again before making changes.'); return; }
-    const client = getSupabaseBrowserClient();
+    const client = getCloudflareClient();
     if (!client) return;
     const account = owner.current;
     generation.current++;

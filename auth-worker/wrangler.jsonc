@@ -1,13 +1,17 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "sponsierra-auth-staging",
+  "name": "sponsierra-app",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-05",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": false,
+  "alias": { "@better-auth/core/social-providers": "./src/no-social-providers.ts" },
+  "workers_dev": true,
   "preview_urls": false,
   "send_email": [{ "name": "AUTH_EMAIL" }],
-  "vars": { "AUTH_ENABLED": "false", "AUTH_ORIGIN": "https://auth.invalid" },
-  "d1_databases": [{ "binding": "DB", "database_name": "sponsierra-db", "database_id": "57b14a09-cb33-4656-9997-c28d7c355f2f", "migrations_dir": "migrations" }],
+  "vars": { "AUTH_ENABLED": "false", "EMAIL_ENABLED": "false", "AUTH_ORIGIN": "https://sponsierra.com", "PROXY_ORIGINS": "https://engineering-sponsor-network-yousef-preview.yousefalsultan.chatgpt.site,https://sponsierra-app.sponsierra-platform.workers.dev" },
+  "assets": { "directory": "../out", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "sponsierra-accounts-v2", "database_id": "a0f397dc-a5c6-4891-81f1-eb00e7559dbd", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sponsierra-media-v2" }],
+  "triggers": { "crons": ["17 * * * *"] },
   "observability": { "enabled": true, "head_sampling_rate": 0.1, "logs": { "invocation_logs": false }, "traces": { "enabled": true, "head_sampling_rate": 0.1 } }
 }

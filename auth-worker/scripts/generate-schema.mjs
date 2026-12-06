@@ -1,0 +1,11 @@
+import {DatabaseSync} from 'node:sqlite';
+import {writeFile} from 'node:fs/promises';
+import {getMigrations} from 'better-auth/db/migration';
+import {createAuth} from '../src/auth.ts';
+const db=new DatabaseSync(':memory:');
+const auth=createAuth(db,'http://localhost:8787','local-schema-generation-only-not-a-deployment-secret',async()=>{});
+const migrations=await getMigrations(auth.options);
+const sql=await migrations.compileMigrations();
+await writeFile(new URL('../migrations/0000_auth.sql',import.meta.url),sql);
+db.close();
+console.log('Generated authentication schema.');

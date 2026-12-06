@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, CircleUserRound, LockKeyhole, LogIn, LogOut, Settings2, UserRound } from 'lucide-react';
-import { getSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabase-browser';
+import { getCloudflareClient, isCloudflareConfigured } from '@/lib/cloudflare-browser';
 
 type PreviewAccount = { name?: string; avatar?: string; university?: string };
 
@@ -14,27 +14,27 @@ export default function StudentAvatarMenu() {
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
+    const client = getCloudflareClient();
+    if (!client) return;
     let active = true;
     const refresh = async (id:string | undefined) => {
       if (!active) return;
       if (!id) { setSignedIn(false);setPerson({});return; }
       setSignedIn(true);
-      const {data} = await supabase.from('student_profiles').select('display_name,university,avatar_url').eq('user_id',id).maybeSingle();
+      const {data} = await client.from('student_profiles').select('display_name,university,avatar_url').eq('user_id',id).maybeSingle();
       if (active) setPerson({name:data?.display_name || 'Student account',university:data?.university || '',avatar:data?.avatar_url || ''});
     };
-    void supabase.auth.getUser().then(({data})=>refresh(data.user?.id));
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{void refresh(session?.user?.id);},0);});
-    const onProfileUpdated=()=>{void supabase.auth.getUser().then(({data})=>refresh(data.user?.id));};
+    void client.auth.getUser().then(({data})=>refresh(data.user?.id));
+    const {data:{subscription}}=client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{void refresh(session?.user?.id);},0);});
+    const onProfileUpdated=()=>{void client.auth.getUser().then(({data})=>refresh(data.user?.id));};
     window.addEventListener('sponsierra-auth-changed',onProfileUpdated);
     return ()=>{active=false;subscription.unsubscribe();window.removeEventListener('sponsierra-auth-changed',onProfileUpdated);};
   },[]);
 
   const signOut = async () => {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    await supabase.auth.signOut();
+    const client = getCloudflareClient();
+    if (!client) return;
+    await client.auth.signOut();
     setSignedIn(false);setPerson({});setOpen(false);
     window.dispatchEvent(new Event('sponsierra-auth-changed'));
   };
@@ -55,7 +55,7 @@ export default function StudentAvatarMenu() {
     </button>}
     {open && <div className="ss-account-popover" role="menu">
       <div className="ss-account-popover-head"><span className="ss-account-mini-avatar">{person.avatar ? <img src={person.avatar} alt=""/> : <CircleUserRound size={24}/>}</span><div><strong>{person.name || 'Student profile'}</strong><small>{person.university || 'Student account'}</small></div></div>
-      <span className="ss-account-preview-caption"><LockKeyhole size={13}/>{signedIn?'Signed in securely':isSupabaseConfigured?'Sign in to access your profile':'Cloud accounts are being connected'}</span>
+      <span className="ss-account-preview-caption"><LockKeyhole size={13}/>{signedIn?'Signed in securely':isCloudflareConfigured?'Sign in to access your profile':'Cloud accounts are being connected'}</span>
       {!signedIn && <Link role="menuitem" href="/account" onClick={()=>setOpen(false)}><LogIn size={18}/> Sign in / Create account</Link>}
       <Link role="menuitem" href="/profile" onClick={() => setOpen(false)}><UserRound size={18}/> My student profile</Link>
       <Link role="menuitem" href="/settings" onClick={() => setOpen(false)}><Settings2 size={18}/> Profile settings</Link>

@@ -1,5 +1,7 @@
 # Internal authentication migration — staging specification
 
+Historical staging specification, superseded by cloudflare-production-audit-2026-12-05.md. The founder subsequently authorized a fresh database, no old-user import, removal of all old runtime providers and preparation of sponsierra.com. The current backend is implemented and locally tested, with public registration still disabled pending live release gates.
+
 The founder replaced the Clerk target with Cloudflare-hosted authentication on December 5, 2026. This is not a completed authentication implementation. Live Supabase access remains unchanged. No domain or DNS changes are authorized. The ChatGPT website now includes a non-collecting account setup preview at /account/security, linked from /account. Its disabled inputs prevent anyone from submitting real passwords to an unfinished backend. The temporary Clerk provider and preview were removed from the frontend. No Clerk application or credentials were deleted.
 
 Use Better Auth (pinned 1.7.29) on Workers with D1 rather than writing a new session or TOTP protocol. The isolated auth-worker package currently contains password policy, breach-check and salted scrypt credential primitives, plus a fail-closed staging entrypoint. These are not connected to account creation or D1. Its wrangler configuration intentionally disables public endpoints and AUTH_ENABLED. Do not deploy until the implementation and tests below exist.

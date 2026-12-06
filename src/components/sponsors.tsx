@@ -320,7 +320,7 @@ function ApplicationModal({sponsor,onClose}:{sponsor:any;onClose:()=>void}){
       if(form.notes) payload.notes=form.notes;
       // Recipient addresses must be resolved only on the server.
       const result=await create.mutateAsync(payload);
-      setSavedDestination(result.destination==="Notion"?"your Notion Sponsorship Applications database":"the local application file");
+      setSavedDestination('your secure application records');
       setDone(true);
     }catch(e:any){setSubmissionError(e?.message||"The application could not be saved. Please try again.")}
   };

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { getSupabaseBrowserClient } from '@/lib/supabase-browser';
+import { getCloudflareClient } from '@/lib/cloudflare-browser';
 
 export default function StudentUpdates({userId,allowed}:{userId:string|null;allowed:boolean}) {
   const [posts,setPosts]=useState<{id:string;body:string;created_at:string}[]>([]);
@@ -9,7 +9,7 @@ export default function StudentUpdates({userId,allowed}:{userId:string|null;allo
   const [message,setMessage]=useState('');
   useEffect(()=>{
     let active=true;
-    const client=getSupabaseBrowserClient();
+    const client=getCloudflareClient();
     if(userId&&client)void client.from('student_posts').select('id,body,created_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(20).then(result=>{
       if(!active)return;
       if(result.error)setMessage('Updates could not be loaded. Refresh to try again.');
@@ -18,7 +18,7 @@ export default function StudentUpdates({userId,allowed}:{userId:string|null;allo
     return()=>{active=false;};
   },[userId]);
   const publish=async()=>{
-    const client=getSupabaseBrowserClient();
+    const client=getCloudflareClient();
     if(!client||!userId||!allowed||busy)return;
     if(!body.trim()){setMessage('Write an update before publishing.');return;}
     setBusy(true);setMessage('');

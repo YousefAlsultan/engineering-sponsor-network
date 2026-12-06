@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BadgeCheck, BookOpen, Camera, Check, ChevronRight, CircleUserRound, GraduationCap, HeartHandshake, ImagePlus, LockKeyhole, MapPin, Pencil, Plus, Save, School, ShieldCheck, Sparkles, Stars, UserRound, Users, X } from 'lucide-react';
 import StudentUpdates from './student-updates';
-import { getSupabaseBrowserClient, supabaseUrl } from '@/lib/supabase-browser';
+import { getCloudflareClient, cloudflareOrigin } from '@/lib/cloudflare-browser';
 import { cleanUnusedPhotos, saveProfileMedia, withProfileMediaLock, type PhotoSet } from '@/lib/profile-media';
-import { profileMediaStore } from '@/lib/supabase-profile-media';
+import { profileMediaStore } from '@/lib/cloudflare-profile-media';
 
 export const STUDENT_PROFILE_KEY = 'sponsierra-student-profile-v1';
 
@@ -115,9 +115,6 @@ export default function StudentProfile() {
       else localStorage.removeItem(key);
     } catch { /* In-memory retry remains available when local storage is blocked. */ }
   };
-  const trialActive=Boolean(membership?.osu_email_verified && membership.osu_trial_expires_at && new Date(membership.osu_trial_expires_at).getTime()>Date.now());
-  const memberActive=Boolean(membership?.tier==='student_plus'&&membership.billing_status==='active'&&membership.paid_until&&new Date(membership.paid_until).getTime()>Date.now());
-  const trialEnd=membership?.osu_trial_expires_at?new Date(membership.osu_trial_expires_at).toLocaleDateString():'';
   const editRef = useRef<HTMLElement>(null);
   const web = safeUrl(profile.website);
   const skills = useMemo(() => profile.skills.split(',').map(skill => skill.trim()).filter(Boolean).slice(0, 12), [profile.skills]);
@@ -126,16 +123,16 @@ export default function StudentProfile() {
   const percent = Math.round(complete / 6 * 100);
 
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
+    const client = getCloudflareClient();
+    if (!client) return;
     let active = true;
-    void supabase.auth.getUser().then(async ({data}) => {
+    void client.auth.getUser().then(async ({data}) => {
       if (!active || !data.user) return;
-      const {data:cloudProfile,error} = await supabase.from('student_profiles').select('*').eq('user_id',data.user.id).maybeSingle();
+      const {data:cloudProfile,error} = await client.from('student_profiles').select('*').eq('user_id',data.user.id).maybeSingle();
       if (!active) return;
       if (error) {setNotice('Account connected, but the profile database is not ready yet.');return;}
       setAccountUserId(data.user.id);
-      const access=await supabase.from('student_memberships').select('osu_email_verified,osu_trial_expires_at,tier,billing_status,paid_until').eq('user_id',data.user.id).maybeSingle();
+      const access=await client.from('student_memberships').select('osu_email_verified,osu_trial_expires_at,tier,billing_status,paid_until').eq('user_id',data.user.id).maybeSingle();
       if(!active)return;
       if(access.error) setNotice('Your profile loaded, but membership status could not be checked. Refresh to try again.');
       else setMembership(access.data);
@@ -159,13 +156,13 @@ export default function StudentProfile() {
     setSaved(false);
   };
   const save = async () => {
-    const supabase = getSupabaseBrowserClient();
+    const client = getCloudflareClient();
     if(savingRef.current || cleaningPhotos || processingPhotos.avatar || processingPhotos.banner)return;
-    if (supabase && accountUserId) {
+    if (client && accountUserId) {
       savingRef.current=true;setSaving(true);
       try {
-        const store=profileMediaStore(supabase,accountUserId,async(photos,before)=>{
-          const {error} = await supabase.from('student_profiles').update({
+        const store=profileMediaStore(client,accountUserId,async(photos,before)=>{
+          const {error} = await client.from('student_profiles').update({
           display_name:profile.name,headline:profile.headline,university:profile.university,
           organization:profile.organization,major:profile.major,graduation_year:profile.year,
           location:profile.location,bio:profile.bio,skills:profile.skills,featured_project:profile.project,
@@ -173,7 +170,7 @@ export default function StudentProfile() {
           }).eq('user_id',accountUserId).eq('avatar_url',before.avatar).eq('banner_url',before.banner).select('user_id').single();
           if(error)throw new Error('Your profile could not be saved. If another tab changed your photos, refresh before trying again.');
         });
-        const result=await withProfileMediaLock(accountUserId,()=>saveProfileMedia({before:storedPhotos.current,draft:{avatar:profile.avatar,banner:profile.banner},owner:accountUserId,projectUrl:supabaseUrl,store,pending:pendingCleanup.current,remember:keys=>rememberCleanup(accountUserId,keys)}));
+        const result=await withProfileMediaLock(accountUserId,()=>saveProfileMedia({before:storedPhotos.current,draft:{avatar:profile.avatar,banner:profile.banner},owner:accountUserId,projectUrl:cloudflareOrigin,store,pending:pendingCleanup.current,remember:keys=>rememberCleanup(accountUserId,keys)}));
         const {avatar,banner}=result.photos;
         storedPhotos.current=result.photos;
         setProfile({...profile,avatar,banner});
@@ -188,12 +185,12 @@ export default function StudentProfile() {
     setNotice('Please sign in before saving your profile.');
   };
   const retryPhotoCleanup=async()=>{
-    const client=getSupabaseBrowserClient();
+    const client=getCloudflareClient();
     if(!client || !accountUserId || savingRef.current || cleaningPhotos)return;
     setCleaningPhotos(true);
     try {
       const store=profileMediaStore(client,accountUserId,async()=>{throw new Error('Cleanup cannot change profiles.');});
-      const pending=await withProfileMediaLock(accountUserId,()=>cleanUnusedPhotos(pendingCleanup.current,store,supabaseUrl,accountUserId));
+      const pending=await withProfileMediaLock(accountUserId,()=>cleanUnusedPhotos(pendingCleanup.current,store,cloudflareOrigin,accountUserId));
       rememberCleanup(accountUserId,pending);
       setNotice(pending.length?'Photo cleanup could not finish. Check your connection and retry.':'Unused pictures have been removed from profile storage.');
     } finally {setCleaningPhotos(false);}
@@ -298,15 +295,15 @@ export default function StudentProfile() {
         </section>
 
         <section className="ss-student-panel ss-student-activity" data-ss-reveal>
-          <div className="ss-student-panel-heading"><div><span className="ss-eyebrow">ACTIVITY</span><h3>Your engineering story, in real time.</h3></div><span className="ss-student-lock-tag"><LockKeyhole size={15}/> MEMBERSHIP FEATURE</span></div>
-          <StudentUpdates userId={accountUserId} allowed={trialActive||memberActive}/>
+          <div className="ss-student-panel-heading"><div><span className="ss-eyebrow">ACTIVITY</span><h3>Your engineering story, in real time.</h3></div></div>
+          <StudentUpdates userId={accountUserId} allowed={Boolean(accountUserId)}/>
         </section>
       </div>
 
       <aside className="ss-student-rail">
         <section className="ss-student-panel ss-student-progress" data-ss-reveal><span className="ss-eyebrow"><Stars size={15}/> PROFILE ENERGY</span><div className="ss-student-progress-top"><span className="ss-student-progress-ring" style={{ '--progress': `${percent}%` } as React.CSSProperties}><strong>{percent}%</strong></span><div><strong>Make it unmistakably you.</strong><small>{complete} of 6 essentials completed</small></div></div><div className="ss-student-progress-line"><span style={{width:`${percent}%`}}/></div><p>More details help future teammates and sponsors understand what you do.</p><button onClick={beginEditing}>Keep building your profile <ChevronRight size={16}/></button></section>
         <section className="ss-student-panel ss-student-rail-note" data-ss-reveal><span className="ss-eyebrow">YOUR CAMPUS CREW</span><h3>{profile.organization || 'Find your team identity.'}</h3><p>Tell your team’s story and connect your profile to the work you do together.</p></section>
-        <section className="ss-student-panel ss-student-member" data-ss-reveal><div className="ss-student-member-icon"><CircleUserRound size={24}/></div><span>YOUR ACCESS</span><h3>{memberActive?'Student Plus':trialActive?'Student Plus trial':'Student Basic'}</h3><p>{trialActive?`Your free two-week trial is active until ${trialEnd}.`:membership?.osu_trial_expires_at?'Your two-week trial has ended. Your free profile and saved sponsors are still available.':'Your free profile and saved sponsors are ready. Upgrade when you’re ready for more.'}</p><div><LockKeyhole size={15}/>{trialActive?'No payment details required':'Paid checkout coming later'}</div></section>
+        <section className="ss-student-panel ss-student-member" data-ss-reveal><div className="ss-student-member-icon"><CircleUserRound size={24}/></div><span>YOUR ACCESS</span><h3>Free student account</h3><p>Your profile, saved sponsors and engineering updates are included.</p><div><ShieldCheck size={15}/> Protected by your account</div></section>
       </aside>
     </div>
   </div>;

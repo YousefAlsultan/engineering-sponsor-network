@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {Check,CheckCircle2,Lightbulb,LockKeyhole,MessageSquare,Wrench} from 'lucide-react';
-import {getSupabaseBrowserClient} from '@/lib/supabase-browser';
+import {getCloudflareClient} from '@/lib/cloudflare-browser';
 
 const TYPES=[{value:'Suggestion',label:'An idea',hint:'Something we could improve',icon:Lightbulb},{value:'Bug report',label:'A problem',hint:'Something isn’t working',icon:Wrench},{value:'Other',label:'Something else',hint:'A thought or a question',icon:MessageSquare}];
 export default function GuidedFeedback(){
@@ -12,7 +12,7 @@ export default function GuidedFeedback(){
  const [reviewed,setReviewed]=useState(false);
  const submission=useRef<string|null>(null),heading=useRef<HTMLHeadingElement>(null);
  const valid=Boolean(category)&&title.trim().length>=3&&title.trim().length<=120&&message.trim().length>=10&&message.trim().length<=1800;
- useEffect(()=>{const client=getSupabaseBrowserClient();let active=true;
+ useEffect(()=>{const client=getCloudflareClient();let active=true;
   void client?.auth.getUser().then(({data})=>{if(active){setSignedIn(Boolean(data.user));setReady(true);}}).catch(()=>{if(active)setReady(true);});
   const sub=client?.auth.onAuthStateChange((_e,session)=>{if(active)setSignedIn(Boolean(session?.user));}).data.subscription;
   return()=>{active=false;sub?.unsubscribe();};},[]);
@@ -23,7 +23,7 @@ export default function GuidedFeedback(){
   if(!valid){setError('Please go back and complete all questions before sending.');return;}
   if(!signedIn){setError('You’re not signed in, so your feedback has not been sent. Sign in and try again; your answers are still here.');return;}
   if(!reviewed){setError('Your feedback has not been sent. Confirm that you’ve reviewed it before sending.');return;}
-  const client=getSupabaseBrowserClient();if(!client){setError('Sign-in is unavailable right now. Your feedback has not been sent. Please try again later.');return;}
+  const client=getCloudflareClient();if(!client){setError('Sign-in is unavailable right now. Your feedback has not been sent. Please try again later.');return;}
   setBusy(true);submission.current??=crypto.randomUUID();
   try{const {data,error:authError}=await client.auth.getUser();if(authError||!data.user){setSignedIn(false);throw new Error('Your sign-in session ended. Your feedback has not been sent. Sign in again; your answers are still here.');}const {error}=await client.rpc('submit_software_feedback',{submission_id:submission.current,feedback_title:title.trim(),feedback_category:category,feedback_message:message.trim()});if(error)throw error;setSent(true);}
   catch(e){setError(e instanceof Error?e.message:typeof e==='object'&&e&&'message'in e?String(e.message):'Could not send feedback. Please try again.');}

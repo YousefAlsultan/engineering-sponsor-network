@@ -1,89 +1,42 @@
 'use client';
-
-import { useEffect, useState, type FormEvent } from 'react';
+import {useEffect,useState,type FormEvent} from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, KeyRound, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
-import { getSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabase-browser';
-
-export default function AccountPage() {
-  const router = useRouter();
-  const [email,setEmail] = useState('');
-  const [code,setCode] = useState('');
-  const [codeSent,setCodeSent] = useState(false);
-  const [signedIn,setSignedIn] = useState(false);
-  const [busy,setBusy] = useState(false);
-  const [message,setMessage] = useState('');
-
-  useEffect(() => {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    let live = true;
-    void supabase.auth.getUser().then(({data}) => { if (live) setSignedIn(Boolean(data.user)); });
-    const { data: {subscription} } = supabase.auth.onAuthStateChange((_event,session) => {
-      if (live) setSignedIn(Boolean(session?.user));
-    });
-    return () => { live=false;subscription.unsubscribe(); };
-  },[]);
-
-  const sendCode = async (event:FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase || busy) return;
-    setBusy(true);setMessage('');
-    const { error } = await supabase.auth.signInWithOtp({email:email.trim(),options:{
-      shouldCreateUser:true,
-      emailRedirectTo:'https://engineering-sponsor-network-yousef-preview.yousefalsultan.chatgpt.site/account',
-    }});
-    setBusy(false);
-    if (error) { setMessage(error.message); return; }
-    setCodeSent(true);
-    setMessage('Check your inbox for a sign-in link or code. Open the link in your browser, or enter a numeric code below if your email includes one.');
-  };
-
-  const verifyCode = async (event:FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase || busy) return;
-    setBusy(true);setMessage('');
-    const {data,error} = await supabase.auth.verifyOtp({email:email.trim(),token:code.trim(),type:'email'});
-    setBusy(false);
-    if (error || !data.user) {setMessage(error?.message || 'Could not verify that code.');return;}
-    void supabase.rpc('record_student_activity',{action:'signed_in'});
-    window.dispatchEvent(new Event('sponsierra-auth-changed'));
-    router.push('/profile');
-  };
-
-  return <section className="ss-auth-page">
-    <Link href="/" className="ss-auth-back"><ArrowLeft size={17}/> Back to opportunities</Link>
-    <div className="ss-auth-card">
-      <span className="ss-eyebrow"><ShieldCheck size={17}/> YOUR ENGINEERING IDENTITY</span>
-      <h1>Make your mark.<br/><em>Build your profile.</em></h1>
-      <p>Join the student engineering community with your own verified email address. You can use your university email or your organization’s address.</p>
-      <Link className="ss-secure-preview-link" href="/account/security"><ShieldCheck size={19}/><span><strong>Password + authenticator sign-in</strong><small>Preview the new account setup</small></span></Link>
-      <p className="ss-auth-notice" role="status">Private testing: email-code delivery is still being configured. Registration is not yet verified for general use.</p>
-      {!isSupabaseConfigured ? <div className="ss-auth-notice" role="status"><LockKeyhole size={20}/><span>Account setup is being connected. Your existing device-only profile is still available for preview.</span></div>
-      : signedIn ? <div className="ss-auth-success"><CheckCircle2 size={30}/><strong>You’re signed in.</strong><Link href="/profile">Go to my student profile</Link></div>
-      : !codeSent ? <form onSubmit={sendCode} className="ss-auth-form">
-        <label htmlFor="ss-auth-email">Email address</label>
-        <div><Mail size={19}/><input id="ss-auth-email" type="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@yourteam.org" autoComplete="email" maxLength={320} required/></div>
-        <button type="submit" disabled={busy}>{busy?'Sending code…':'Continue with email'}</button>
-        <button type="button" className="ss-auth-secondary" disabled={busy} onClick={event=>{
-          const form=event.currentTarget.form;
-          if(!form?.reportValidity())return;
-          setCodeSent(true);setMessage('Enter your existing one-time code. No new email has been requested.');
-        }}>I already have a code</button>
-        <small>No specific email domain is required. OSU affiliation and organization membership are checked separately.</small>
-      </form>
-      : <form onSubmit={verifyCode} className="ss-auth-form">
-        <p>Signing in as {email.trim()}</p>
-        <label htmlFor="ss-auth-code">Enter your email code</label>
-        <div><KeyRound size={19}/><input id="ss-auth-code" type="text" value={code} onChange={event=>setCode(event.target.value.replace(/[^0-9]/g,'').slice(0,8))} inputMode="numeric" pattern="[0-9]{6,8}" minLength={6} maxLength={8} autoComplete="one-time-code" placeholder="6-digit code" required/></div>
-        <button type="submit" disabled={busy}>{busy?'Verifying…':'Verify and open my profile'}</button>
-        <button type="button" className="ss-auth-secondary" onClick={()=>{setCodeSent(false);setCode('');setMessage('');}}>Use a different email</button>
-      </form>}
-      {message && <p className="ss-auth-message" role="status">{message}</p>}
-      <p className="ss-auth-footnote"><LockKeyhole size={15}/> Free student profiles first. Posting will require membership when subscriptions launch.</p>
-    </div>
-  </section>;
+import QRCode from 'react-qr-code';
+import {ShieldCheck} from 'lucide-react';
+import {accountRequest,type AccountUser} from '@/lib/cloudflare-browser';
+type Phase='signin'|'signup'|'verify'|'enroll'|'factor'|'recover'|'reset'|'complete';
+type Reply={twoFactorRedirect?:boolean;totpURI?:string;backupCodes?:string[]};
+export default function AccountPage(){
+ const [phase,setPhase]=useState<Phase>('signin'),[enabled,setEnabled]=useState(false),[checking,setChecking]=useState(true);
+ const [email,setEmail]=useState(''),[name,setName]=useState(''),[password,setPassword]=useState(''),[confirmation,setConfirmation]=useState(''),[code,setCode]=useState('');
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[uri,setUri]=useState(''),[backups,setBackups]=useState<string[]>([]),[recovery,setRecovery]=useState(false);
+ useEffect(()=>{let live=true;void accountRequest<{ready:boolean;reason?:string}>('/api/status').then(async status=>{if(!live)return;setEnabled(status.ready);if(!status.ready){setMessage(status.reason||'Account setup is not available yet.');return;}const state=await accountRequest<{state:string;user:AccountUser|null}>('/api/account-state');if(!live)return;if(state.user)setEmail(state.user.email);if(state.state==='ready')setPhase('complete');else if(state.state==='enroll-mfa')setPhase('enroll');}).catch(()=>{if(live)setMessage('Account services are not available yet. Please try again after setup is complete.');}).finally(()=>{if(live)setChecking(false);});return()=>{live=false;};},[]);
+ const go=(next:Phase)=>{setPhase(next);setCode('');setMessage('');setConfirmation('');};
+ const finish=()=>{setPassword('');setConfirmation('');setCode('');setUri('');setPhase('complete');window.dispatchEvent(new Event('sponsierra-auth-changed'));};
+ async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();if(!enabled||busy)return;setBusy(true);setMessage('');try{
+  if(phase==='signup'||phase==='reset'){if(password.length<12||password.length>128||!/^[\x20-\x7e]+$/.test(password)||!password.trim())throw new Error('Use 12–128 standard letters, digits, spaces and punctuation.');if(password!==confirmation)throw new Error('The passwords do not match.');}
+  if(phase==='signup'){await accountRequest('/api/auth/sign-up/email',{email:email.trim(),name:name.trim(),password,passwordConfirmation:confirmation});go('verify');setMessage('Enter the six-digit code sent to your email.');}
+  else if(phase==='verify'){await accountRequest('/api/auth/email-otp/verify-email',{email:email.trim(),otp:code});go('signin');setMessage('Email verified. Sign in to connect your authenticator.');}
+  else if(phase==='signin'){const reply=await accountRequest<Reply>('/api/auth/sign-in/email',{email:email.trim(),password});go(reply.twoFactorRedirect?'factor':'enroll');}
+  else if(phase==='enroll'){if(!uri){const reply=await accountRequest<Reply>('/api/auth/two-factor/enable',{password,method:'totp'});setUri(reply.totpURI||'');setBackups(reply.backupCodes||[]);setMessage('Scan the QR code, then enter your authenticator code.');}else{await accountRequest('/api/auth/two-factor/verify-totp',{code});finish();}}
+  else if(phase==='factor'){await accountRequest('/api/auth/two-factor/'+(recovery?'verify-backup-code':'verify-totp'),{code});finish();}
+  else if(phase==='recover'){await accountRequest('/api/auth/email-otp/request-password-reset',{email:email.trim()});go('reset');setPassword('');setMessage('If this account exists, a recovery code has been sent. Your authenticator will still be required.');}
+  else if(phase==='reset'){await accountRequest('/api/auth/email-otp/reset-password',{email:email.trim(),otp:code,password,passwordConfirmation:confirmation});go('signin');setPassword('');setMessage('Password updated. Sign in with your new password and authenticator.');}
+ }catch(error){setMessage(error instanceof Error?error.message:'Could not complete that step.');}finally{setBusy(false);}}
+ const titles:Record<Phase,string>={signin:'Welcome back.',signup:'Make your mark.',verify:'Check your inbox.',enroll:'Connect your authenticator.',factor:'One more step.',recover:'Recover your account.',reset:'Choose a new passphrase.',complete:'You’re signed in.'};
+ return <section className="ss-auth-page"><Link href="/" className="ss-auth-back">Back to opportunities</Link><div className="ss-auth-card"><span className="ss-eyebrow"><ShieldCheck size={17}/> YOUR ACCOUNT, PROTECTED</span><h1>{titles[phase]}</h1><p>Email, your passphrase, and an authenticator code protect your student account.</p>
+ {checking?<p role="status">Checking account availability…</p>:!enabled?<p className="ss-auth-notice" role="status">{message} Registration is disabled while setup is incomplete. No password will be submitted.</p>:phase==='complete'?<>{backups.length>0&&<div className="ss-auth-notice"><strong>Keep these recovery codes somewhere private.</strong><p>Each code works once if you lose your authenticator.</p><ul>{backups.map(value=><li key={value}><code>{value}</code></li>)}</ul></div>}<Link href="/profile" className="ss-secure-existing">Open my student profile</Link></>:<form onSubmit={submit} className="ss-auth-form">
+ {['signin','signup','verify','recover','reset'].includes(phase)&&<><label htmlFor="auth-email">Email address</label><div><input id="auth-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} disabled={busy}/></div></>}
+ {phase==='signup'&&<><label htmlFor="auth-name">Your name</label><div><input id="auth-name" autoComplete="name" required maxLength={120} value={name} onChange={e=>setName(e.target.value)} disabled={busy}/></div></>}
+ {(['signin','signup','reset'].includes(phase)||(phase==='enroll'&&!uri))&&<><label htmlFor="auth-password">Password or passphrase</label><div><input id="auth-password" type="password" autoComplete={phase==='signup'||phase==='reset'?'new-password':'current-password'} required minLength={12} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)} disabled={busy}/></div><small>12–128 characters. Spaces are welcome. Use standard letters, digits and punctuation.</small></>}
+ {['signup','reset'].includes(phase)&&<><label htmlFor="auth-confirm">Confirm your passphrase</label><div><input id="auth-confirm" type="password" autoComplete="new-password" required minLength={12} maxLength={128} value={confirmation} onChange={e=>setConfirmation(e.target.value)} disabled={busy}/></div></>}
+ {phase==='enroll'&&uri&&<div style={{display:'grid',justifyItems:'center',gap:16,padding:20}}><QRCode value={uri} size={200}/><p>Scan using Google Authenticator, Microsoft Authenticator or a compatible TOTP app.</p></div>}
+ {(['verify','factor','reset'].includes(phase)||(phase==='enroll'&&uri))&&<><label htmlFor="auth-code">{recovery&&phase==='factor'?'Recovery code':'Six-digit code'}</label><div><input id="auth-code" autoComplete="one-time-code" inputMode={recovery?'text':'numeric'} pattern={recovery?undefined:'[0-9]{6}'} minLength={6} maxLength={recovery?30:6} required value={code} onChange={e=>setCode(e.target.value)} disabled={busy}/></div></>}
+ <button type="submit" disabled={busy}>{busy?'Please wait…':phase==='signup'?'Create account':phase==='signin'?'Sign in':phase==='enroll'&&!uri?'Set up authenticator':phase==='recover'?'Send recovery code':phase==='reset'?'Update password':'Verify and continue'}</button>
+ {message&&<p className="ss-auth-message" role="status">{message}</p>}
+ {phase==='signin'&&<><button type="button" className="ss-auth-secondary" onClick={()=>go('signup')}>Create an account</button><button type="button" className="ss-auth-secondary" onClick={()=>go('verify')}>Verify my email</button><button type="button" className="ss-auth-secondary" onClick={()=>go('recover')}>Forgot your password?</button></>}
+ {phase==='factor'&&<button type="button" className="ss-auth-secondary" onClick={()=>{setRecovery(!recovery);setCode('');}}>{recovery?'Use authenticator code':'Use a recovery code'}</button>}
+ {phase==='verify'&&<button type="button" className="ss-auth-secondary" disabled={busy} onClick={()=>{setBusy(true);void accountRequest('/api/auth/email-otp/send-verification-otp',{email:email.trim(),type:'email-verification'}).then(()=>setMessage('A new code has been requested.')).catch(e=>setMessage(e.message)).finally(()=>setBusy(false));}}>Send another verification code</button>}
+ {phase!=='signin'&&<button type="button" className="ss-auth-secondary" disabled={busy} onClick={()=>go('signin')}>Back to sign in</button>}
+ </form>}</div></section>;
 }
