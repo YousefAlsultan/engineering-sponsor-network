@@ -34,14 +34,17 @@ export async function handleRequest(request:Request,env:RuntimeEnv,mailOverride?
     await auth.$context;
     const session=()=>auth.api.getSession({headers:request.headers});
     const assured=async()=>{
-      const s=await session();if(!s?.user.emailVerified||!s.user.twoFactorEnabled)return null;
+      const s=await session();if(!s?.user.emailVerified)return null;
+      // Two-factor enrollment is optional. Once enabled, every session must
+      // still complete the second factor; older passcode-only sessions cannot bypass it.
+      if(!s.user.twoFactorEnabled)return s;
       const record=await env.DB.prepare('SELECT verified_at FROM session_assurance WHERE session_id=? AND user_id=?').bind(s.session.id,s.user.id).first<{verified_at:number}>();
       return record&&record.verified_at>Date.now()-12*60*60*1000?s:null;
     };
     if(path==='/api/session'||path==='/api/account-state'){
       if(request.method!=='GET')throw new HttpError(405,'Method not allowed.');
       const s=await session(),full=await assured();
-      const state=full?'ready':s?.user?s.user.emailVerified?'enroll-mfa':'verify-email':'signed-out';
+      const state=full?'ready':s?.user?s.user.emailVerified?'factor-required':'verify-email':'signed-out';
       return json({state,user:full||path==='/api/account-state'?s?.user??null:null});
     }
     // Persistent, atomic counters, with HMAC keys so email/IP values aren't stored.
@@ -64,6 +67,7 @@ export async function handleRequest(request:Request,env:RuntimeEnv,mailOverride?
       if(route==='/email-otp/send-verification-otp'&&input.type!=='email-verification')throw new HttpError(400,'This endpoint only verifies email ownership.');
       if(route==='/two-factor/enable'){
         const s=await session();if(!s?.user.emailVerified)throw new HttpError(401,'Verify your email first.');
+        if(s.user.twoFactorEnabled)throw new HttpError(409,'An authenticator is already enabled. Sign in with its code to continue.');
         if(input.method&&input.method!=='totp')throw new HttpError(400,'Use an authenticator app.');
       }
       const response=await auth.handler(new Request(origin+path,{method:'POST',headers:request.headers,body:JSON.stringify(input)}));
@@ -88,7 +92,7 @@ export async function handleRequest(request:Request,env:RuntimeEnv,mailOverride?
       if(data){delete data.token;const headers=new Headers(response.headers);headers.set('Cache-Control','no-store');headers.set('Referrer-Policy','no-referrer');return new Response(JSON.stringify(data),{status:response.status,headers});}
       return response;
     }
-    const verified=await assured();if(!verified)throw new HttpError(401,'Sign in with your password and authenticator code to continue.');
+    const verified=await assured();if(!verified)throw new HttpError(401,'Sign in with your passcode and complete any enabled authenticator check to continue.');
     const user=verified.user as Account;
     await limit('api-user:'+user.id,100,60000);
     if(path.startsWith('/api/data/'))return await handleData(request,env,user);
