@@ -6,7 +6,7 @@ import {validatePassphrase} from './policy.ts';
 
 export type RuntimeEnv=Pick<Cloudflare.Env,'DB'|'MEDIA'|'AUTH_EMAIL'|'ASSETS'>&{
   AUTH_ENABLED:string;EMAIL_ENABLED:string;AUTH_ORIGIN:string;PROXY_ORIGINS:string;
-  AUTH_SECRET?:string;ADMIN_EMAIL?:string;REGISTRATION_MODE?:string;
+  AUTH_SECRET?:string;ADMIN_EMAIL?:string;REGISTRATION_MODE?:string;REGISTRATION_EMAILS?:string;
 };
 const authRoutes=new Set(['/sign-up/email','/sign-in/email','/sign-out','/email-otp/send-verification-otp','/email-otp/verify-email','/email-otp/request-password-reset','/email-otp/reset-password','/two-factor/enable','/two-factor/verify-totp','/two-factor/verify-backup-code']);
 export async function handleRequest(request:Request,env:RuntimeEnv,mailOverride?:MailDelivery):Promise<Response>{
@@ -23,10 +23,11 @@ export async function handleRequest(request:Request,env:RuntimeEnv,mailOverride?
     if(!['GET','HEAD'].includes(request.method)&&request.headers.get('origin')!==origin)throw new HttpError(403,'This request must come from the application.');
     if(request.method==='OPTIONS')throw new HttpError(403,'Cross-origin API access is not supported.');
     // Free email delivery is limited to pre-verified recipients. Keep the first
-    // live account trial restricted to the owner's privately configured email.
+    // live account trial restricted to privately configured verified recipients.
     if(env.REGISTRATION_MODE==='owner-test'&&path==='/api/auth/sign-up/email'){
       const input=await body(request.clone());
-      if(!env.ADMIN_EMAIL||typeof input.email!=='string'||input.email.trim().toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())throw new HttpError(403,'New-account email verification is not available for this address yet. Existing accounts can sign in normally.');
+      const recipients=new Set([env.ADMIN_EMAIL??'',...(env.REGISTRATION_EMAILS??'').split(',')].map(value=>value.trim().toLowerCase()).filter(Boolean));
+      if(typeof input.email!=='string'||!recipients.has(input.email.trim().toLowerCase()))throw new HttpError(403,'New-account email verification is not available for this address yet. Existing accounts can sign in normally.');
     }
     const secret=env.AUTH_SECRET!;
     const auth=createAuth(env.DB,origin,secret,mailOverride??(async data=>sendAccountCode(env.AUTH_EMAIL,{enabled:env.EMAIL_ENABLED==='true',recipient:data.email,code:data.otp,purpose:data.type==='forget-password'?'recover-account':'verify-email'})));

@@ -5,11 +5,13 @@ import {environment} from './environment.ts';
 
 test('owner trial blocks unapproved signup before creating records or sending email',async t=>{
  const fixture=await environment();t.after(fixture.close);
- const env={...fixture.env,REGISTRATION_MODE:'owner-test',ADMIN_EMAIL:'owner@example.com'};
+ const env={...fixture.env,REGISTRATION_MODE:'owner-test',ADMIN_EMAIL:'owner@example.com',REGISTRATION_EMAILS:' student@example.edu '};
  const request=(email:string)=>new Request(env.AUTH_ORIGIN+'/api/auth/sign-up/email',{method:'POST',headers:{origin:env.AUTH_ORIGIN,'content-type':'application/json'},body:JSON.stringify({email,name:'Trial',password:'Local test phrase 123',passwordConfirmation:'different'})});
  const rejected=await worker.fetch(request('visitor@example.com'),env);
  assert.equal(rejected.status,403);assert.equal(rejected.headers.get('set-cookie'),null);
  const owner=await worker.fetch(request('owner@example.com'),env);assert.equal(owner.status,400);
+ const student=await worker.fetch(request('STUDENT@example.edu'),env);assert.equal(student.status,400,'additional approved recipient passes the signup gate');
+ const domainPeer=await worker.fetch(request('another@example.edu'),env);assert.equal(domainPeer.status,403,'approval is for the exact address, not its entire domain');
  const row=await env.DB.prepare('SELECT count(*) AS count FROM auth_users').first();assert.equal(row?.count,0);
  const status=await (await worker.fetch(new Request(env.AUTH_ORIGIN+'/api/status'),env)).json();assert.equal((status as {registrationMode:string}).registrationMode,'owner-test');
 });
