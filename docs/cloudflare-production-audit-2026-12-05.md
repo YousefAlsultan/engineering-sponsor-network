@@ -30,6 +30,10 @@ Fresh D1 storage observed: 204,800 bytes; old archive D1: 372,736 bytes. Origina
 
 ## Required involvement and release gates
 
+Publication verification: ChatGPT Site version 24 was successfully published from commit `113d19a50517e6aedcd47dcd7cbb0071b80ae662`. Its same-origin proxy serves the independently deployed Cloudflare Worker. Actual HTTP checks against both public URLs returned 200 for `/account`, `/directory`, `/api/status` and `/api/session`; status reports Cloudflare and registration disabled. Browser checks confirmed the setup explanation on the account page and a signed-out gate on Saved sponsors. GitHub branch `migration/cloudflare-only` was pushed and its remote SHA matched the published implementation. The ChatGPT address still uses Sites for its public address/proxy; application authentication, database, media and feedback use Cloudflare only.
+
+Latest Worker deployment returned success with etag `9326839c88f2f75fe1e20c43bd13f9ebf0cd9a6271f1fd9a65d729a686c35c73`. Registration remains disabled, so none of these checks constitutes live production account-flow verification.
+
 1. Domain cutover: Squarespace currently has DNSSEC enabled. Transition the old DS/signing configuration safely, change nameservers to finley.ns.cloudflare.com and sharon.ns.cloudflare.com, verify authoritative DNS/HTTPS, then configure Cloudflare DNSSEC with the new DS at Squarespace. Keep registrar, registrant, domain lock and renewal unchanged. Do not cut over with stale old-provider DS records.
 2. Email: onboarding returned Active zone required. Once the zone is active, onboard sponsierra.com for Cloudflare Email Sending and verify delivery. Workers Free permits only pre-verified recipients; public signup emails require Workers Paid. No paid upgrade is authorized by the free-tier request. Public registration must stay disabled until this conflict is resolved.
 3. Authentication: benchmark the configured password KDF on the actual deployed runtime without reducing its security cost. Complete live email verification, recovery and authenticator enrollment tests before setting AUTH_ENABLED and EMAIL_ENABLED true.
