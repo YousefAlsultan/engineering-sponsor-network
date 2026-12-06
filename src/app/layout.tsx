@@ -4,6 +4,7 @@ import './globals.css';
 import './student-profile.css';
 import './selected-design.css';
 import './annotation-refinements.css';
+import './account-access.css';
 import { SavedSponsorsProvider } from '@/components/saved-sponsors-provider';
 import SponSierraShell from '@/components/sponsierra-shell';
 export const metadata: Metadata = {

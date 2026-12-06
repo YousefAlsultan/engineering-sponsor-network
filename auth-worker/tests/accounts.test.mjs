@@ -20,7 +20,7 @@ function browser(env,mail){let cookies={};return {async call(path,input,method=i
 
 test('registration, email verification, mandatory TOTP, sessions, recovery and data isolation',async t=>{
   const {env,close}=await environment();t.after(close);const messages=[];const mail=async data=>{messages.push(data);};
-  const first=browser(env,mail),second=browser(env,mail);const email='first@example.com',password='Twelve sunny mountains 42';
+  const first=browser(env,mail),second=browser(env,mail);const email='first@example.com',password='Twelve sunny mountains 42!';
   let result=await first.call('/api/auth/sign-up/email',{name:'First',email,password,passwordConfirmation:'wrong'});assert.equal(result.response.status,400);
   result=await first.call('/api/auth/sign-up/email',{name:'First',email,password,passwordConfirmation:password});assert.equal(result.response.status,200,JSON.stringify(result.data));assert.equal(result.data.token,undefined);
   assert.equal(messages.length,1,'verification email must be dispatched');
@@ -74,7 +74,7 @@ test('registration, email verification, mandatory TOTP, sessions, recovery and d
   // Email recovery changes credentials, revokes sessions and still requires MFA.
   await env.DB.prepare('DELETE FROM request_limits').run();await env.DB.prepare('DELETE FROM auth_rate_limits').run();
   result=await first.call('/api/auth/email-otp/request-password-reset',{email});assert.equal(result.response.status,200,JSON.stringify(result.data));
-  const next='Another sunny passphrase 97';result=await first.call('/api/auth/email-otp/reset-password',{email,otp:messages.at(-1).otp,password:next,passwordConfirmation:next});assert.equal(result.response.status,200,JSON.stringify(result.data));
+  const next='Another sunny passphrase 97!';result=await first.call('/api/auth/email-otp/reset-password',{email,otp:messages.at(-1).otp,password:next,passwordConfirmation:next});assert.equal(result.response.status,200,JSON.stringify(result.data));
   result=await first.call('/api/data/student_profiles');assert.equal(result.response.status,401,'password recovery revokes existing sessions');
   result=await first.call('/api/auth/sign-in/email',{email,password});assert.notEqual(result.response.status,200);
   result=await first.call('/api/auth/sign-in/email',{email,password:next});assert.equal(result.data.twoFactorRedirect,true);

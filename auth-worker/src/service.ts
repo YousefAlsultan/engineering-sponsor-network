@@ -26,7 +26,7 @@ export async function handleRequest(request:Request,env:RuntimeEnv,mailOverride?
     // live account trial restricted to the owner's privately configured email.
     if(env.REGISTRATION_MODE==='owner-test'&&path==='/api/auth/sign-up/email'){
       const input=await body(request.clone());
-      if(!env.ADMIN_EMAIL||typeof input.email!=='string'||input.email.trim().toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())throw new HttpError(403,'Account testing is currently limited to the approved owner email. Public registration is not available yet.');
+      if(!env.ADMIN_EMAIL||typeof input.email!=='string'||input.email.trim().toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())throw new HttpError(403,'New-account email verification is not available for this address yet. Existing accounts can sign in normally.');
     }
     const secret=env.AUTH_SECRET!;
     const auth=createAuth(env.DB,origin,secret,mailOverride??(async data=>sendAccountCode(env.AUTH_EMAIL,{enabled:env.EMAIL_ENABLED==='true',recipient:data.email,code:data.otp,purpose:data.type==='forget-password'?'recover-account':'verify-email'})));
