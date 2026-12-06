@@ -36,7 +36,6 @@ export function sponsorInitials(record: SponsorRecord) {
 export type MatchAnswers = {
   team: string;
   support: string;
-  region: string;
   stage: string;
   timeframe: string;
   priority: string;
@@ -48,20 +47,12 @@ export function scoreSponsor(record: SponsorRecord, answers: MatchAnswers) {
   const f = record.fields;
   const teams = asList(f['Engineering Team Types']);
   const supports = asList(f['Sponsorship Type']);
-  const geos = asList(f['Geographic Eligibility']);
   const archive = isArchived(record);
   const reasons: string[] = [];
   let score = 0;
-  if (teams.includes(answers.team)) { score += 35; reasons.push(`Supports ${answers.team}`); }
-  else if (teams.includes('All Engineering Teams')) { score += 28; reasons.push('Supports engineering teams'); }
-  if (supports.includes(answers.support)) { score += 35; reasons.push(`Offers ${answers.support.toLowerCase()}`); }
-  if (geos.includes('Global') || geos.includes(answers.region)
-      || (answers.region === 'United States' && geos.includes('North America'))
-      || (answers.region === 'Canada' && geos.includes('North America'))) {
-    score += 20; reasons.push('Geographic eligibility aligns');
-  } else if (!geos.length || geos.includes('Unknown')) {
-    score += 8; reasons.push('Location needs confirmation');
-  }
+  if (teams.includes(answers.team)) { score += 45; reasons.push(`Supports ${answers.team}`); }
+  else if (teams.includes('All Engineering Teams')) { score += 36; reasons.push('Supports engineering teams'); }
+  if (supports.includes(answers.support)) { score += 45; reasons.push(`Offers ${answers.support.toLowerCase()}`); }
   if (!archive) { score += 10; reasons.push('Current or upcoming program'); }
   return {score: Math.min(score, 100), reasons, archived: archive};
 }

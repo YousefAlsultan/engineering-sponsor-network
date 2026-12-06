@@ -9,7 +9,6 @@ import StudentAvatarMenu from './student-avatar-menu';
 const NAV = [
   {href:'/', title:'Discover', icon:Compass},
   {href:'/sponsors', title:'Sponsor directory', icon:LayoutGrid},
-  {href:'/saved', title:'Saved sponsors', icon:Heart},
   {href:'/match', title:'Smart Match', icon:Sparkles},
   {href:'/profile', title:'Student profile', icon:GraduationCap},
   {href:'/feedback', title:'Feedback', icon:MessageSquare},
@@ -49,8 +48,7 @@ export default function SponSierraShell({children}:{children:React.ReactNode}) {
       <div className="ss-sidebar-bottom">
         <div className="ss-nav-label">SPONSIERRA</div>
         <Link href="/about" title="About SponSierra" onClick={()=>setMobile(false)} className={`ss-nav-item ${path==='/about'?'is-active':''}`}><Info size={19}/><span>About SponSierra</span></Link>
-        <Link href="/pricing" title="Pricing plans" onClick={()=>setMobile(false)} className={`ss-nav-item ${path==='/pricing'?'is-active':''}`}><CreditCard size={19}/><span>Pricing</span></Link>
-        <div className="ss-sidebar-foot"><span className="ss-live-dot"/> Directory preview · 2026</div>
+        <div className="ss-sidebar-foot"><span className="ss-live-dot"/> System Online 2026</div>
       </div>
     </aside>
     <div className="ss-app">

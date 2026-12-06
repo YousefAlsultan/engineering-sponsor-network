@@ -35,8 +35,9 @@ function BlueprintScene(){return <div className="ss-hero-blueprint" aria-hidden=
   <circle className="ss-blueprint-beacon" cx="765" cy="190" r="5" fill="#ff6389"/><circle cx="420" cy="474" r="3" fill="#bbecf8"/>
   </svg><div className="ss-blueprint-scanner"/></div>}
 
-export default function Marketplace({records,compact=false,savedOnly=false}:{records:SponsorRecord[];compact?:boolean;savedOnly?:boolean}) {
+export default function Marketplace({records,compact=false,savedOnly:initialSavedOnly=false}:{records:SponsorRecord[];compact?:boolean;savedOnly?:boolean}) {
   const heroRef=useRef<HTMLElement>(null);
+  const [savedOnly,setSavedOnly]=useState(initialSavedOnly);
   const [query,setQuery]=useState('');
   const [team,setTeam]=useState('');
   const [support,setSupport]=useState('');
@@ -44,6 +45,7 @@ export default function Marketplace({records,compact=false,savedOnly=false}:{rec
   const [view,setView]=useState<'grid'|'list'>('grid');
   const [archived,setArchived]=useState(false);
   const {saved,ready,userId,loadError,retry}=useSavedSponsors();
+  useEffect(()=>{if(new URLSearchParams(window.location.search).get("saved")==="1")setSavedOnly(true);},[]);
   useEffect(()=>{
     if(compact||window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let frame=0;
@@ -80,7 +82,8 @@ export default function Marketplace({records,compact=false,savedOnly=false}:{rec
       </section>}
       <section className="ss-directory" id="opportunities">
         <div className="ss-section-head" data-ss-reveal><div><h2>{savedOnly?'Saved sponsors':compact?'Sponsor directory':'Find your next breakthrough.'}</h2><p>{savedOnly?'Your personal shortlist, saved to your account. Review current terms before applying.':"Search sponsorship opportunities for your engineering team. Verify eligibility and current terms on each company's official website."}</p></div></div>
-        {savedOnly&&(!ready||!userId||loadError)?<div className="ss-empty-state">{!ready?<><h3>Loading your saved sponsors…</h3></>:!userId?<><h3>Sign in to see your saved sponsors</h3><p>Your shortlist belongs to your account and follows you across devices.</p><Link href="/account" className="ss-button ss-button-red">Sign in</Link></>:<><h3>We couldn’t load your saved sponsors</h3><p>Check your connection and try again. Your saved list has not been changed.</p><button onClick={retry}>Try again</button></>}</div>:<>
+        <div className="ss-directory-tabs" role="group" aria-label="Directory collection"><button aria-pressed={!savedOnly} onClick={()=>setSavedOnly(false)}>All sponsors</button><button aria-pressed={savedOnly} onClick={()=>setSavedOnly(true)}>Saved sponsors <span>{saved.length}</span></button></div>
+        {savedOnly&&(!ready||!userId||loadError)?<div className="ss-empty-state ss-shortlist-gate">{!ready?<><h3>Loading your saved sponsors…</h3></>:!userId?<><h3>Sign in to see your saved sponsors</h3><p>Your shortlist belongs to your account and follows you across devices.</p><Link href="/account" className="ss-button ss-button-red">Sign in</Link></>:<><h3>We couldn’t load your saved sponsors</h3><p>Check your connection and try again. Your saved list has not been changed.</p><button onClick={retry}>Try again</button></>}</div>:<>
         <div className="ss-search-panel" data-ss-reveal><div className="ss-search-top"><div className="ss-search-field"><Search size={20}/><input aria-label="Search sponsorships" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search sponsors, tools, companies, or support..." />{query&&<button onClick={()=>setQuery('')} aria-label="Clear search"><X size={17}/></button>}</div><button type="button" className={`ss-refine-toggle ${refining?'is-active':''}`} aria-label="Refine sponsor results" aria-expanded={refining} aria-controls="ss-refine-options" onClick={()=>setRefining(v=>!v)}><Filter size={21}/><span>Refine</span>{(team||support||archived)&&<i aria-label="Filters active"/>}</button></div>
           {refining&&<div id="ss-refine-options" className="ss-filter-row ss-filter-row-open"><SponDropdown label="Engineering discipline" icon={Users} options={TEAMS} value={team} onChange={setTeam}/><SponDropdown label="Type of support" icon={Filter} options={TYPES} value={support} onChange={setSupport}/><label className="ss-archived-toggle"><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/><span>Show archived too</span></label><button type="button" className="ss-clear-filters" onClick={()=>{setTeam('');setSupport('');setArchived(false)}}>Clear filters</button></div>}
         </div>
@@ -89,7 +92,6 @@ export default function Marketplace({records,compact=false,savedOnly=false}:{rec
         </>}
       </section>
       <section className="ss-bottom-cta" data-ss-reveal><div><span className="ss-eyebrow ss-eyebrow-light">BUILD SOMETHING REMARKABLE</span><h2>Your team deserves to be seen.</h2><p>Create a team profile, showcase your work, and get ready to connect with future partners.</p></div><Link href="/profile" className="ss-button ss-button-white">Build your team profile <ArrowRight size={18}/></Link></section>
-      <section className="ss-trust-line"><span><ShieldCheck size={17}/> Sponsor information is sourced from publicly available programs.</span><span><CheckCircle2 size={17}/> A source check does not mean a company partnership or guarantee funding.</span></section>
     </div>
   </div>;
 }

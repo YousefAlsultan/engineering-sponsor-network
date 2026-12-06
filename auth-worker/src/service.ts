@@ -6,7 +6,7 @@ import {validatePassphrase} from './policy.ts';
 
 export type RuntimeEnv=Pick<Cloudflare.Env,'DB'|'MEDIA'|'AUTH_EMAIL'|'ASSETS'>&{
   AUTH_ENABLED:string;EMAIL_ENABLED:string;AUTH_ORIGIN:string;PROXY_ORIGINS:string;
-  AUTH_SECRET?:string;ADMIN_EMAIL?:string;
+  AUTH_SECRET?:string;ADMIN_EMAIL?:string;REGISTRATION_MODE?:string;
 };
 const authRoutes=new Set(['/sign-up/email','/sign-in/email','/sign-out','/email-otp/send-verification-otp','/email-otp/verify-email','/email-otp/request-password-reset','/email-otp/reset-password','/two-factor/enable','/two-factor/verify-totp','/two-factor/verify-backup-code']);
 export async function handleRequest(request:Request,env:RuntimeEnv,mailOverride?:MailDelivery):Promise<Response>{
@@ -14,7 +14,7 @@ export async function handleRequest(request:Request,env:RuntimeEnv,mailOverride?
   try {
     if(!path.startsWith('/api/'))return await env.ASSETS.fetch(request);
     const ready=env.AUTH_ENABLED==='true'&&env.EMAIL_ENABLED==='true'&&Boolean(env.AUTH_SECRET&&env.AUTH_SECRET.length>=32);
-    if(path==='/api/status')return json({provider:'cloudflare',registrationEnabled:ready,ready,reason:ready?null:'Account registration is not available yet. Email delivery and production security checks are still being completed.'});
+    if(path==='/api/status')return json({provider:'cloudflare',registrationEnabled:ready,registrationMode:env.REGISTRATION_MODE==='owner-test'?'owner-test':'public',ready,reason:ready?null:'Account registration is not available yet. Email delivery and production security checks are still being completed.'});
     if(!ready){if(path==='/api/session')return json({user:null,state:'unavailable'});throw new HttpError(503,'Account services are not available yet. Please try again after setup is complete.');}
     const allowed=new Set([env.AUTH_ORIGIN,...env.PROXY_ORIGINS.split(',').filter(Boolean)]);
     const proxyOrigin=request.headers.get('x-sponsierra-origin');
@@ -22,6 +22,12 @@ export async function handleRequest(request:Request,env:RuntimeEnv,mailOverride?
     if(!allowed.has(origin))throw new HttpError(403,'Unrecognized application origin.');
     if(!['GET','HEAD'].includes(request.method)&&request.headers.get('origin')!==origin)throw new HttpError(403,'This request must come from the application.');
     if(request.method==='OPTIONS')throw new HttpError(403,'Cross-origin API access is not supported.');
+    // Free email delivery is limited to pre-verified recipients. Keep the first
+    // live account trial restricted to the owner's privately configured email.
+    if(env.REGISTRATION_MODE==='owner-test'&&path==='/api/auth/sign-up/email'){
+      const input=await body(request.clone());
+      if(!env.ADMIN_EMAIL||typeof input.email!=='string'||input.email.trim().toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())throw new HttpError(403,'Account testing is currently limited to the approved owner email. Public registration is not available yet.');
+    }
     const secret=env.AUTH_SECRET!;
     const auth=createAuth(env.DB,origin,secret,mailOverride??(async data=>sendAccountCode(env.AUTH_EMAIL,{enabled:env.EMAIL_ENABLED==='true',recipient:data.email,code:data.otp,purpose:data.type==='forget-password'?'recover-account':'verify-email'})));
     await auth.$context;

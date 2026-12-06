@@ -2,6 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.ts';
 import {environment} from './environment.ts';
+
+test('owner trial blocks unapproved signup before creating records or sending email',async t=>{
+ const fixture=await environment();t.after(fixture.close);
+ const env={...fixture.env,REGISTRATION_MODE:'owner-test',ADMIN_EMAIL:'owner@example.com'};
+ const request=(email:string)=>new Request(env.AUTH_ORIGIN+'/api/auth/sign-up/email',{method:'POST',headers:{origin:env.AUTH_ORIGIN,'content-type':'application/json'},body:JSON.stringify({email,name:'Trial',password:'Local test phrase 123',passwordConfirmation:'different'})});
+ const rejected=await worker.fetch(request('visitor@example.com'),env);
+ assert.equal(rejected.status,403);assert.equal(rejected.headers.get('set-cookie'),null);
+ const owner=await worker.fetch(request('owner@example.com'),env);assert.equal(owner.status,400);
+ const row=await env.DB.prepare('SELECT count(*) AS count FROM auth_users').first();assert.equal(row?.count,0);
+ const status=await (await worker.fetch(new Request(env.AUTH_ORIGIN+'/api/status'),env)).json();assert.equal((status as {registrationMode:string}).registrationMode,'owner-test');
+});
 test('disabled staging never accepts credentials or issues a session', async t => {
   const fixture=await environment();t.after(fixture.close);const env={...fixture.env,AUTH_ENABLED:'false'};
   const response = await worker.fetch(new Request('https://auth.invalid/api/auth/sign-up/email', {method:'POST', body:'sensitive input'}),env);

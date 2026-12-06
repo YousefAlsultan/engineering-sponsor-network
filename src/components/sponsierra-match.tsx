@@ -45,7 +45,7 @@ const QUESTIONS: Question[]=[
     {value:'Relationships',label:'Long-term collaboration',sub:'Build relationships with industry',icon:ShieldCheck},
   ]},
 ];
-const EMPTY:MatchAnswers={team:'',support:'',region:'United States',stage:'',timeframe:'',priority:''};
+const EMPTY:MatchAnswers={team:'',support:'',stage:'',timeframe:'',priority:''};
 
 export default function SmartMatch({records}:{records:SponsorRecord[]}) {
   const [step,setStep]=useState(0);
@@ -65,7 +65,7 @@ export default function SmartMatch({records}:{records:SponsorRecord[]}) {
       <div className="ss-quiz-choices">{question.choices.map(choice=><button key={choice.value} className={`ss-quiz-choice ${answers[question.field]===choice.value?'is-selected':''}`} onClick={()=>choose(choice.value)}><span className="ss-quiz-icon"><choice.icon size={23}/></span><span><strong>{choice.label}</strong><small>{choice.sub}</small></span><ChevronRight size={19} className="ss-quiz-chevron"/></button>)}</div>
       <div className="ss-quiz-footer"><button disabled={step===0} onClick={()=>setStep(s=>s-1)}><ArrowLeft size={16}/> Back</button></div>
     </div>:<div className="ss-results-page"><div className="ss-results-hero"><div><span className="ss-eyebrow ss-eyebrow-light"><Check size={15}/> MISSION PROFILE CREATED</span><h2>Your sponsor shortlist is ready.</h2><p>Based on your {answers.team.toLowerCase()} team looking for {answers.support.toLowerCase()}.</p></div><button onClick={()=>{setStep(0);setAnswers(EMPTY)}}>Retake assessment <ArrowRight size={16}/></button></div>
-      <div className="ss-score-explainer"><ShieldCheck size={20}/><p><strong>How percentages work:</strong> These are estimated compatibility scores, not funding probabilities. Team type (35%), support type (35%), geography (20%), and application availability (10%) determine each score. Unknown eligibility is never treated as confirmed. Your project stage and preferences are saved only in this temporary assessment and do not yet influence the scores.</p></div>
+      <div className="ss-score-explainer"><ShieldCheck size={20}/><p><strong>How percentages work:</strong> These are estimated compatibility scores, not funding probabilities. Team type (45%), support type (45%), and application availability (10%) determine each score. Your project stage and preferences are saved only in this temporary assessment and do not yet influence the scores.</p></div>
       <div className="ss-section-head"><div><span className="ss-eyebrow">YOUR TOP SPONSORS</span><h2>Opportunities worth exploring.</h2></div><Link href="/sponsors" className="ss-text-link">Browse all sponsors <ArrowRight size={16}/></Link></div>
       <div className="ss-sponsor-grid">{results.slice(0,9).map(r=><SponsorCard key={r.record.id} record={r.record} match={r.match}/>)}</div>
       <div className="ss-profile-next"><GraduationCap size={24}/><div><strong>Want a home for your engineering team?</strong><p>Introduce your team and build your student profile.</p></div><Link href="/profile">View profile <ArrowRight size={16}/></Link></div>
