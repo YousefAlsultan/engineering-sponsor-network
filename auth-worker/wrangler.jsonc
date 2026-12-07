@@ -8,6 +8,7 @@
   "alias": { "@better-auth/core/social-providers": "./src/no-social-providers.ts" },
   "workers_dev": true,
   "preview_urls": false,
+  "services": [{"binding":"SVE_ENGINE","service":"sponsierra-sve-preview"}],
   "send_email": [{ "name": "AUTH_EMAIL" }],
   "vars": { "AUTH_ENABLED": "true", "EMAIL_ENABLED": "true", "REGISTRATION_MODE": "owner-test", "AUTH_ORIGIN": "https://sponsierra.com", "PROXY_ORIGINS": "https://www.sponsierra.com,https://engineering-sponsor-network-yousef-preview.yousefalsultan.chatgpt.site,https://sponsierra-app.sponsierra-platform.workers.dev" },
   "assets": { "directory": "../out", "binding": "ASSETS", "run_worker_first": ["/api/*"] },

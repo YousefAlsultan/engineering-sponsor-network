@@ -7,6 +7,7 @@ import {adminRequest,publicRecords} from './sve/routes.ts';
 import type {SveEnv} from './sve/model.ts';
 
 export type RuntimeEnv=Pick<Cloudflare.Env,'DB'|'MEDIA'|'AUTH_EMAIL'|'ASSETS'>&SveEnv&{
+  SVE_ENGINE?:{fetch(request:Request):Promise<Response>};
   AUTH_ENABLED:string;EMAIL_ENABLED:string;AUTH_ORIGIN:string;PROXY_ORIGINS:string;
   AUTH_SECRET?:string;ADMIN_EMAIL?:string;REGISTRATION_MODE?:string;REGISTRATION_EMAILS?:string;
 };
@@ -15,7 +16,7 @@ export async function handleRequest(request:Request,env:RuntimeEnv,mailOverride?
   const url=new URL(request.url),path=url.pathname;
   try {
     if(!path.startsWith('/api/'))return await env.ASSETS.fetch(request);
-    if(path==='/api/sve/public'&&request.method==='GET')return await publicRecords(env);
+    if(path==='/api/sve/public'&&request.method==='GET')return env.SVE_ENGINE?await env.SVE_ENGINE.fetch(request):await publicRecords(env);
     const ready=env.AUTH_ENABLED==='true'&&env.EMAIL_ENABLED==='true'&&Boolean(env.AUTH_SECRET&&env.AUTH_SECRET.length>=32);
     if(path==='/api/status')return json({provider:'cloudflare',registrationEnabled:ready,registrationMode:env.REGISTRATION_MODE==='owner-test'?'owner-test':'public',ready,reason:ready?null:'Account registration is not available yet. Email delivery and production security checks are still being completed.'});
     if(!ready){if(path==='/api/session')return json({user:null,state:'unavailable'});throw new HttpError(503,'Account services are not available yet. Please try again after setup is complete.');}
@@ -100,7 +101,7 @@ export async function handleRequest(request:Request,env:RuntimeEnv,mailOverride?
     await limit('api-user:'+user.id,100,60000);
     if(path==='/api/sve/admin'){
       if(!env.ADMIN_EMAIL||user.email.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())throw new HttpError(403,'Administrator access required.');
-      return await adminRequest(request,env,user.id);
+      return env.SVE_ENGINE?await env.SVE_ENGINE.fetch(request):await adminRequest(request,env,user.id);
     }
     if(path.startsWith('/api/data/'))return await handleData(request,env,user);
     if(path.startsWith('/api/rpc/'))return await handleRpc(request,env,user);

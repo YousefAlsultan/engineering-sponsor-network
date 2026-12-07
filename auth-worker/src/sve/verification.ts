@@ -15,6 +15,7 @@ export function extractClaims(html:string,url:string,company:string,program:stri
  const availability=closed?'closed':invited?'invitation_only':open?'open':seasonal?'seasonal':historical?'historical':'unknown';
  details.types=Object.entries(types).filter(([,rx])=>rx.test(relevant)).map(([k])=>k);details.description=relevant||null;details.benefits=sentences.find(s=>/provide|offer|receive|support.*with/i.test(s))?.slice(0,500)??null;
  details.eligibility=sentences.find(s=>/eligible|eligibility|must be|available to/i.test(s))?.slice(0,500)??null;details.geography=us===true?'Explicit U.S. eligibility':us===false?'Explicitly excludes U.S. teams':null;
+ details.instructions=sentences.find(s=>/apply|application|request sponsorship|submit/i.test(s))?.slice(0,800)??null;
  // Only an explicitly labelled application link on this official page may become a proposal.
  for(const m of html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){if(/^(apply(?: now| for sponsorship)?|sponsorship application|request sponsorship)$/i.test(plain(m[2]))){try{details.applicationUrl=safeUrl(new URL(m[1],url).href).href;details.applicationMethod='external_portal';}catch{}break;}}
  const deadline=relevant.match(/(?:deadline|apply by|applications close)\s*:?\s*(\d{4}-\d{2}-\d{2})/i)?.[1];if(deadline&&Number.isFinite(Date.parse(deadline))){details.deadline=deadline;details.deadlineType='fixed';}

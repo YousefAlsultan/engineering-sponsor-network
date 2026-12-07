@@ -6,10 +6,10 @@
   "minify":true,
   "workers_dev":true,
   "preview_urls":false,
-  "vars":{"SVE_AUTOMATION":"false"},
+  "vars":{"SVE_AUTOMATION":"true"},
   "d1_databases":[{"binding":"SVE_DB","database_name":"sponsierra-sve-preview","database_id":"7e7983b4-fc05-40bf-8ab6-b0ba449a1ec9","migrations_dir":"sve-migrations"}],
   "services":[{"binding":"ACCOUNTS","service":"sponsierra-app"}],
   "assets":{"directory":"../out","binding":"ASSETS","run_worker_first":["/api/*"]},
-  "triggers":{"crons":[]},
+  "triggers":{"crons":["*/5 * * * *"]},
   "observability":{"enabled":true,"head_sampling_rate":0.1,"logs":{"invocation_logs":false},"traces":{"enabled":true,"head_sampling_rate":0.1}}
 }
