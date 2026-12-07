@@ -133,6 +133,35 @@ Additional software charges activated: **$0**. The engine is sized for free-tier
 use but does not guarantee the entire account will remain free at arbitrary traffic
 or database growth. Existing email recipient restrictions were not changed.
 
+## Founder email notifications (subsequently authorized)
+
+The founder explicitly requested biweekly email notifications after approving
+the autonomous dashboard. This overrides the earlier dashboard-only notification
+preference for the founder's own report-review notices; reports themselves remain
+in the protected dashboard. No outreach or other-recipient notifications were added.
+
+`0005_report_email.sql` adds a separate fourteen-day notification schedule and
+deduplicated delivery outbox. The first slot is `2026-12-21T03:06:03.927Z`
+(December 20, 2026, 10:06 PM Eastern). Existing five-minute Cron execution checks
+this schedule; no laptop-based reminder or additional Cron Trigger is required.
+No new completed reports means no email. Previously notified unchanged report
+facts are not repeatedly announced. Schedule slots advance by true 14-day intervals.
+
+The existing Cloudflare Email Sending service sends from `no-reply@sponsierra.com`.
+The destination is held in the `REPORT_RECIPIENT` Worker secret; the deployed
+`REPORT_EMAIL` binding restricts both sender and destination. The private email
+address is not included in GitHub. The deployment preserves all existing secrets.
+No paid plan, DNS change, new provider or API search credit is required.
+
+Notification claiming is atomic. The schedule advances before the send, so an
+ambiguous provider result cannot spam the founder every five minutes. Delivery
+failure creates an internal warning and retains the report in the dashboard;
+the same uncertain slot is not automatically resent. A setup confirmation was
+accepted and queued by Cloudflare. Provider acceptance is not proof of inbox
+placement. Automated tests cover concurrent ticks, empty periods and report
+deduplication. Disable email by setting `sve_report_email_schedule.enabled=0`;
+removing the email binding also stops sends without deleting reports.
+
 ## Rollback
 
 1. Pause automation in Advanced settings, or remove the SVE Worker's Cron Trigger.
