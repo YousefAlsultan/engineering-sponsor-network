@@ -1,6 +1,7 @@
 import {bytes,HttpError} from '../http.ts';
 export type Fetcher=(url:string,init?:RequestInit)=>Promise<Response>;
-export class SourceError extends Error{kind:string;retry:boolean;constructor(kind:string,message:string,retry=true){super(message);this.kind=kind;this.retry=retry;}}
+export class SourceError extends Error{kind:string;retry:boolean;retryAfter:number;constructor(kind:string,message:string,retry=true,retryAfter=0){super(message);this.kind=kind;this.retry=retry;this.retryAfter=retryAfter;}}
+export function retryAfter(response:Response){const value=response.headers.get('retry-after');if(!value)return 0;const seconds=Number(value),ms=Number.isFinite(seconds)?seconds*1000:Date.parse(value)-Date.now();return Number.isFinite(ms)?Math.max(0,Math.min(86400000,ms)):0;}
 export function safeUrl(value:string){
  let u:URL;try{u=new URL(value);}catch{throw new SourceError('unsafe_url','Invalid source URL',false);}
  const h=u.hostname.toLowerCase();
@@ -26,7 +27,7 @@ export async function fetchSource(value:string,fetcher:Fetcher=fetch){
   if(robots.status!==404){if(!robots.ok)throw new SourceError('robots_unavailable','Robots policy inaccessible');const policy=await boundedText(robots,32768);if(!robotsAllowed(policy,url.pathname+url.search))throw new SourceError('robots_disallowed','Source access restricted by robots policy',false);}
   const r=await requestPublic(url,fetcher);
   if([301,302,303,307,308].includes(r.status)){const to=r.headers.get('location');await r.body?.cancel();if(!to)throw new SourceError('redirect','Missing redirect location',false);url=safeUrl(new URL(to,url).href);continue;}
-  if(r.status===429)throw new SourceError('rate_limit','Source rate-limited the request');if(r.status===401||r.status===403)throw new SourceError('blocked','Source requires access or blocks automation',false);if(r.status>=500)throw new SourceError('temporary_server','Temporary source error');if(!r.ok)throw new SourceError('missing','Source returned HTTP '+r.status,false);
+  if(r.status===429)throw new SourceError('rate_limit','Source rate-limited the request',true,retryAfter(r));if(r.status===401||r.status===403)throw new SourceError('blocked','Source requires access or blocks automation',false);if(r.status>=500)throw new SourceError('temporary_server','Temporary source error');if(!r.ok)throw new SourceError('missing','Source returned HTTP '+r.status,false);
   if(!/^(text\/html|text\/plain)/i.test(r.headers.get('content-type')??''))throw new SourceError('unsafe_content','Only public HTML or plain text sources are accepted',false);
   if(/noarchive|nosnippet|noai/i.test(r.headers.get('x-robots-tag')??''))throw new SourceError('restricted_content','Source disallows retaining extraction content',false);
   let html:string;try{html=await boundedText(r,262144);}catch(e){if(e instanceof HttpError&&e.status===413)throw new SourceError('oversized_content','Source exceeds the 256 KiB safe extraction limit; manual review required',false);throw e;}if(/verify you are human|access denied|enable javascript and cookies to continue|<title[^>]*>[^<]*captcha/i.test(html))throw new SourceError('blocked','Source presents an access barrier',false);
