@@ -2,6 +2,8 @@
 
 Prepared December 6, 2026 (America/New_York). This report distinguishes implemented code, controlled tests and unfinished production acceptance.
 
+Subsequent live validation: see [controlled discovery results](sve-live-discovery-validation.md). Three live searches completed, yielding two provisional company leads and four separately held source leads. There are now seven pending candidates; public listings remain 27 and verified-company progress remains 0/100. Historical inventory figures below describe the initial checkpoint.
+
 ## 1. Executive summary
 
 SVE has been implemented and deployed to an isolated Cloudflare preview. It includes discovery-provider abstraction, evidence extraction/scoring, persistent jobs, 14-day due-time logic, review workflows, dashboard reports/alerts and public verification/application gating. Production remains unchanged. The milestone is **not yet technically complete**: the Tavily secret and an authenticated provider smoke test are now verified, but complete live discovery-cycle acceptance and source coverage are insufficient, authenticated founder acceptance and live free-tier automation behavior remain unverified. No beta-readiness claim is made.
@@ -28,7 +30,7 @@ The requested `sponsierra-db` exists but is an older sponsor/migration store. Pr
 
 ## 6. Database changes
 
-Two versioned SVE migrations reuse the existing companies/opportunities/verification-history structures and add one-to-one company/opportunity metadata plus evidence, runs, jobs, candidates, query history, proposals, alerts, usage/credit ledger, configuration, source throttles, transaction guards and audit tables. Constraints validate enum states, JSON, confidence, relationships and uniqueness. A unique active-run index, run/job identity keys and conditional leases prevent duplicate/concurrent execution. The preview schema has been applied; production has not been migrated.
+Three versioned SVE migrations reuse the existing companies/opportunities/verification-history structures and add one-to-one company/opportunity metadata plus evidence, runs, jobs, candidates, query history, proposals, alerts, usage/credit ledger, configuration, source throttles, transaction guards and audit tables. Constraints validate enum states, JSON, confidence, relationships and uniqueness. A unique active-run index, run/job identity keys and conditional leases prevent duplicate/concurrent execution. The preview schema has been applied; production has not been migrated.
 
 ## 7. Inventory before implementation
 
