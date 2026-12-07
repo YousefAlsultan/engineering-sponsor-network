@@ -4,7 +4,7 @@ Prepared December 6, 2026 (America/New_York). This report distinguishes implemen
 
 ## 1. Executive summary
 
-SVE has been implemented and deployed to an isolated Cloudflare preview. It includes discovery-provider abstraction, evidence extraction/scoring, persistent jobs, 14-day due-time logic, review workflows, dashboard reports/alerts and public verification/application gating. Production remains unchanged. The milestone is **not yet technically complete**: real Tavily discovery has no configured key, source coverage is insufficient, authenticated founder acceptance and live free-tier automation behavior remain unverified. No beta-readiness claim is made.
+SVE has been implemented and deployed to an isolated Cloudflare preview. It includes discovery-provider abstraction, evidence extraction/scoring, persistent jobs, 14-day due-time logic, review workflows, dashboard reports/alerts and public verification/application gating. Production remains unchanged. The milestone is **not yet technically complete**: the Tavily secret and an authenticated provider smoke test are now verified, but complete live discovery-cycle acceptance and source coverage are insufficient, authenticated founder acceptance and live free-tier automation behavior remain unverified. No beta-readiness claim is made.
 
 ## 2. Implementation status
 
@@ -18,7 +18,7 @@ The static Next.js frontend calls the existing Cloudflare backend integration bo
 
 Existing Next.js/React/TypeScript, Cloudflare Workers/D1 and custom Cloudflare-backed Better Auth are retained. Zod validates administrative/extraction inputs. Tavily basic Search is the optional provider; direct HTTP checks do not consume search credits. Neither Clerk, Twilio, Supabase nor Notion was introduced. No SMS/email/external reporting was added.
 
-Official Tavily documentation was reviewed: Researcher Free offers 1,000 credits/month; basic Search costs one credit; the free rate limit is 100 requests/minute shared across keys in an account/organization. No card is required; pay-as-you-go is separately opt-in and chargeable. Its platform terms allow internal business and customer-application API integration subject to plan restrictions. Actual founder-account plan/balance cannot be confirmed without account setup. See the [operations guide](sve-operations.md) for official documentation links and secure setup steps.
+Official Tavily documentation was reviewed: Researcher Free offers 1,000 credits/month; basic Search costs one credit; the free rate limit is 100 requests/minute shared across keys in an account/organization. No card is required; pay-as-you-go is separately opt-in and chargeable. Its platform terms allow internal business and customer-application API integration subject to plan restrictions. After key setup, the authenticated usage endpoint reported Researcher with a 1,000-credit plan limit, zero plan/pay-as-you-go usage at the immediate observation, and a null pay-as-you-go limit. Null was not interpreted as proof that paid overages are disabled. See the [operations guide](sve-operations.md) for official documentation links and secure setup steps.
 
 ## 5. Cloudflare resources
 
@@ -66,7 +66,7 @@ Persisted UTC next-due time, completed-run history, 14-day interval advancement,
 
 ## 15. API usage
 
-**Zero Tavily calls/credits consumed by this implementation.** No key is configured. The internal policy allowance is 1,000/month, with 70% reserved from discovery and a default 30% discovery maximum; this is not an assertion of the founder's live Tavily account balance. Requests reserve credits atomically, are never automatically refunded after ambiguous errors, and stop at the cap. Direct checks continue without search credits. Warnings, failed attempts, UTC reset, provider errors, backoff and monthly deferrals are represented in persistent state.
+The Cloudflare secret is configured and an authenticated basic search returned two results. An earlier transport attempt failed before fetching; the adapter now invokes receiver-sensitive fetch transports as free functions. The SVE ledger conservatively retains two reserved verification credits (one failed-before-fetch attempt, one completed search), leaving 998 of its internal 1,000-credit policy allowance. The provider usage endpoint still reported zero immediately after the successful request; that observation is not a promise of zero eventual credit consumption. Search and automation settings remain paused. The internal policy allowance is 1,000/month, with 70% reserved from discovery and a default 30% discovery maximum; this is not an assertion of the founder's live Tavily account balance. Requests reserve credits atomically, are never automatically refunded after ambiguous errors, and stop at the cap. Direct checks continue without search credits. Warnings, failed attempts, UTC reset, provider errors, backoff and monthly deferrals are represented in persistent state.
 
 ## 16. Monthly cost estimate
 
@@ -78,7 +78,7 @@ Overview metrics, distinct-company progress, cycle/credit status and persistent 
 
 ## 18. Automated tests
 
-Executed root type checking, 15 root tests and the production build successfully. Worker regression covered registration, verification, password recovery, optional authenticator opt-in and enforcement, sessions, account isolation, media removal, saved sponsors and feedback. The final full Worker suite passed **21 test groups**, including 13 SVE groups and the 100-opportunity/concurrent-start test. All 36 root/Worker tests passed across the two executed suites. The final preview bundle dry-run succeeded (approximately 491 KiB JavaScript, 108 KiB gzip). No lint script exists; no lint result is claimed.
+Executed root type checking, 15 root tests and the production build successfully. Worker regression covered registration, verification, password recovery, optional authenticator opt-in and enforcement, sessions, account isolation, media removal, saved sponsors and feedback. The final full Worker suite passed **21 test groups**, including 13 SVE groups and the 100-opportunity/concurrent-start test. All 36 root/Worker tests passed across the two executed suites. After the live transport fix, Worker type checking and the 14-group SVE subset were rerun successfully. The final preview bundle dry-run succeeded (approximately 491 KiB JavaScript, 108 KiB gzip). No lint script exists; no lint result is claimed.
 
 SVE tests cover authority/mandatory-evidence gates, historical/closed/seasonal/invitation-only classifications, contradictory/stale evidence, deceptive HTTP 200, unsupported claims, multiple support types, geography, duplicate/candidate approval gates, private public-field projection, changed fields/proposals, successful-date preservation, expired job leases, backoff/limits, pause, missed/14-day/manual schedule behavior, query-budget seeding, hard credit caps/reserves/reset/warnings, invalid providers, SSRF/redirect/robots/size/content defenses, inert malicious content, CSRF, authorization and audit/publication traceability. External search/source responses are mocked in automated tests.
 
@@ -88,7 +88,7 @@ Preview dashboard HTML and public API returned HTTP 200. Anonymous admin API ret
 
 A loopback-only synthetic-admin harness tested actual dashboard rendering, candidate filtering, inspection and an attempted publication. Approval was blocked with an explicit reason when mandatory evidence/identity were missing. Desktop, 768-pixel tablet and 390-pixel mobile layout were inspected; tables scroll within their container and the settled mobile page had no horizontal page overflow. Viewport overrides were reset. This harness was not deployed and is not an authentication bypass.
 
-Founder-authenticated approval and live Tavily discovery have **not** been verified. Neither a signed-out browser nor a mocked provider establishes those outcomes.
+An authenticated provider smoke test passed after the founder configured the secret. A temporary one-use operator diagnostic was protected by a separate short-lived Cloudflare secret; that credential and diagnostic deployment were removed afterward. Founder-authenticated approval and a complete live Tavily discovery cycle have **not** been verified. Neither a signed-out browser nor a mocked provider establishes those outcomes.
 
 ## 20. Security findings and mitigations
 
@@ -106,11 +106,11 @@ Branch: `feature/milestone-1-1-sponsor-verification`, created from latest verifi
 
 ## 23. Outstanding blockers
 
-Missing securely configured Tavily key and account-specific free-plan confirmation; controlled live provider/budget-response checks; authenticated founder approval acceptance; low retained-directory extraction/mandatory-evidence coverage; live scheduled execution and free-tier CPU/subrequest acceptance; growth/retention monitoring; subsequent founder-approved production integration/cutover. The 100 verified-company beta target is separate and unmet.
+Account-specific paid-overage settings confirmation; full live discovery/budget-response checks; authenticated founder approval acceptance; low retained-directory extraction/mandatory-evidence coverage; live scheduled execution and free-tier CPU/subrequest acceptance; growth/retention monitoring; subsequent founder-approved production integration/cutover. The 100 verified-company beta target is separate and unmet.
 
 ## 24. Founder actions
 
-Use the secure Tavily setup steps in `sve-operations.md`; do not paste a key in chat. Sign in to the preview with the administrator account and review the five leads plus retained-directory evidence. Supply existing authorized confirmations where public automated checks cannot establish facts. Keep automation paused until the provider, coverage, capacity and approval flows pass acceptance. Approve production cutover only after those checks; no paid-plan approval is requested.
+The Tavily secret has been configured successfully; keep it in Cloudflare Secrets and do not paste it in chat. Confirm pay-as-you-go/automatic purchases remain disabled before enabling recurring searches. Sign in to the preview with the administrator account and review the five leads plus retained-directory evidence. Supply existing authorized confirmations where public automated checks cannot establish facts. Keep automation paused until the provider, coverage, capacity and approval flows pass acceptance. Approve production cutover only after those checks; no paid-plan approval is requested.
 
 ## 25. Implementation decisions without additional guidance
 

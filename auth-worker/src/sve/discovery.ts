@@ -3,7 +3,7 @@ import {configuration,alert,audit,findDuplicate,database} from './store.ts';
 import {safeUrl,boundedText,SourceError,plain,retryAfter,type Fetcher} from './sources.ts';
 export interface SearchProvider{search(query:string):Promise<{title:string;url:string;content:string}[]>;}
 export class Tavily implements SearchProvider{
- private key:string;private fetcher:Fetcher;constructor(key:string,fetcher:Fetcher=fetch){this.key=key;this.fetcher=fetcher;}
+ private key:string;private fetcher:Fetcher;constructor(key:string,fetcher:Fetcher=fetch){this.key=key;this.fetcher=(url,init)=>fetcher(url,init);}
  async search(query:string):Promise<{title:string;url:string;content:string}[]>{if(/@|\b(contact|employee|phone|e-?mail|outreach|staff directory)\b/i.test(query))throw new SourceError('prohibited_query','Contact discovery is not permitted',false);const r=await this.fetcher('https://api.tavily.com/search',{method:'POST',headers:{Authorization:'Bearer '+this.key,'Content-Type':'application/json'},body:JSON.stringify({query,search_depth:'basic',auto_parameters:false,include_answer:false,include_raw_content:false,include_images:false,max_results:2,topic:'general',include_usage:true}),signal:AbortSignal.timeout(10000)});
   if(!r.ok)throw new SourceError(r.status===401||r.status===403?'search_auth':r.status===432?'search_limit':r.status===429?'search_rate_limit':'search_failure','Search provider returned HTTP '+r.status,true,retryAfter(r));
   const d=JSON.parse(await boundedText(r,65536));if(!Array.isArray(d.results)||d.results.length>10||d.results.some((x:Record<string,unknown>)=>typeof x.url!=='string'||typeof x.title!=='string'||typeof x.content!=='string'))throw new SourceError('invalid_provider','Invalid search response');
