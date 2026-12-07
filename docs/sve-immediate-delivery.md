@@ -98,6 +98,10 @@ notification sends. Accepted/rejected snapshots are retained as decision history
 - Production backfill completed automatically. The delivery heartbeat recorded a
   successful check at `2026-12-07T21:46:04.421Z`. The original research run ID,
   start time, research slot and operational-summary slot were unchanged.
+- Independent minute-trigger execution was subsequently verified at
+  `2026-12-07T21:51:38.726Z`, after the research tick had finished at
+  `21:51:08.775Z`. Thus minute delivery execution, not just its saved configuration,
+  was observed on production.
 - Temporary QA Worker and fixture-only D1 were removed after receipts were saved.
   Original services, accounts and production records were not deleted.
 
