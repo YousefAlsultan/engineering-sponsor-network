@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BadgeCheck, BookOpen, Camera, Check, ChevronRight, CircleUserRound, GraduationCap, HeartHandshake, ImagePlus, LockKeyhole, MapPin, Pencil, Plus, Save, School, ShieldCheck, Sparkles, Stars, UserRound, Users, X } from 'lucide-react';
 import StudentUpdates from './student-updates';
+import PhotoEditor from './photo-editor';
 import { getCloudflareClient, cloudflareOrigin } from '@/lib/cloudflare-browser';
 import { cleanUnusedPhotos, saveProfileMedia, withProfileMediaLock, type PhotoSet } from '@/lib/profile-media';
 import { profileMediaStore } from '@/lib/cloudflare-profile-media';
@@ -74,8 +75,10 @@ async function resizePhoto(file: File, maxSize: number): Promise<string> {
     canvas.height = Math.max(1, Math.round(photo.height * ratio));
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Photo editing is not available in your browser.');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(photo, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/jpeg', .75);
+    return canvas.toDataURL('image/jpeg', .9);
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
@@ -91,6 +94,7 @@ function safeUrl(value: string) {
 export default function StudentProfile() {
   const [profile, setProfile] = useState<StudentProfile>(DEFAULT);
   const [editing, setEditing] = useState(false);
+  const [crop,setCrop]=useState<{field:'avatar'|'banner';source:string;ticket:number}|null>(null);
   const [notice, setNotice] = useState('');
   const [visitor, setVisitor] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -157,7 +161,7 @@ export default function StudentProfile() {
   };
   const save = async () => {
     const client = getCloudflareClient();
-    if(savingRef.current || cleaningPhotos || processingPhotos.avatar || processingPhotos.banner)return;
+    if(savingRef.current || cleaningPhotos || processingPhotos.avatar || processingPhotos.banner || crop)return;
     if (client && accountUserId) {
       savingRef.current=true;setSaving(true);
       try {
@@ -200,10 +204,10 @@ export default function StudentProfile() {
     const ticket=++photoTickets.current[field];
     setProcessingPhotos(current=>({...current,[field]:true}));
     try {
-      const photo=await resizePhoto(file, field === 'avatar' ? 360 : 1400);
+      const photo=await resizePhoto(file, field === 'avatar' ? 2000 : 2400);
       if(ticket!==photoTickets.current[field])return;
-      setField(field,photo);setRemovedPhotos(current=>({...current,[field]:undefined}));
-      setNotice('Photo ready. Save your profile to keep it.');
+      setCrop({field,source:photo,ticket});
+      setNotice('Adjust your photo, then choose Use this photo.');
     }
     catch (error) { if(ticket===photoTickets.current[field])setNotice(error instanceof Error ? error.message : 'Photo upload failed.'); }
     finally {if(ticket===photoTickets.current[field])setProcessingPhotos(current=>({...current,[field]:false}));}
@@ -227,12 +231,13 @@ export default function StudentProfile() {
   const beginEditing = () => { setVisitor(false); setEditing(true); setTimeout(() => editRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); };
 
   return <div className="ss-student-page">
+    {crop&&<PhotoEditor source={crop.source} kind={crop.field} onCancel={()=>setCrop(null)} onApply={value=>{if(photoTickets.current[crop.field]===crop.ticket){setField(crop.field,value);setRemovedPhotos(current=>({...current,[crop.field]:undefined}));setNotice('Photo fitted. Save your profile to keep it.');}setCrop(null);}}/>}
     <div className="ss-student-intro" data-ss-reveal>
       <div><span className="ss-eyebrow"><Stars size={15}/> YOUR STUDENT SPACE</span><h1>More than a résumé.<br/><em>Show what moves you.</em></h1><p>Tell your engineering story, highlight your projects, and represent your team.</p></div>
       <div className="ss-student-preview-label"><ShieldCheck size={17}/>{accountUserId?'Verified email account · Cloud profile':'Connecting your account'}</div>
     </div>
 
-    <div className="ss-student-cover" style={profile.banner ? { backgroundImage: `linear-gradient(120deg,rgba(18,13,27,.57),rgba(16,9,21,.14)),url("${profile.banner}")` } : undefined}>
+    <div className={`ss-student-cover ${profile.banner?'has-photo':''}`} style={profile.banner ? { backgroundImage: `linear-gradient(120deg,rgba(18,13,27,.57),rgba(16,9,21,.14)),url("${profile.banner}")` } : undefined}>
       <div className="ss-student-cover-grid" aria-hidden="true"/>
       <div className="ss-student-cover-orbit" aria-hidden="true"/>
       <span className="ss-student-cover-badge"><Sparkles size={14}/> SPONSIERRA / STUDENT PROFILE</span>
@@ -267,6 +272,7 @@ export default function StudentProfile() {
             <strong>{field==='avatar'?'Profile photo':'Cover photo'}</strong><span>{processingPhotos[field]?'Preparing image…':profile[field]?'Drop another image or click to replace':'Drop an image here or click to browse'}</span><small>JPG, PNG or WebP · Up to 8 MB</small>
             <input aria-label={field==='avatar'?'Upload profile photo':'Upload cover photo'} type="file" accept="image/jpeg,image/png,image/webp" disabled={saving||cleaningPhotos} onChange={event=>{void upload(event.target.files?.[0],field);event.target.value='';}}/>
           </label>
+          {profile[field]&&<button type="button" className="ss-photo-remove" disabled={saving||cleaningPhotos} onClick={()=>setCrop({field,source:profile[field],ticket:++photoTickets.current[field]})}>Adjust fit</button>}
           {(profile[field]||processingPhotos[field])&&<button type="button" className="ss-photo-remove" disabled={saving||cleaningPhotos} onClick={()=>removePhoto(field)}><X size={16}/>{processingPhotos[field]?`Cancel ${field==='avatar'?'profile':'cover'} photo upload`:`Remove ${field==='avatar'?'profile':'cover'} photo`}</button>}
           {!profile[field]&&removedPhotos[field]&&<button type="button" className="ss-photo-remove" disabled={saving||cleaningPhotos} onClick={()=>undoPhotoRemoval(field)}>Undo {field==='avatar'?'profile':'cover'} photo removal</button>}
         </div>)}

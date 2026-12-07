@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {photoCrop} from '../src/lib/photo-crop.ts';
+test('portrait and landscape crops keep the requested aspect ratio and stay inside the source',()=>{for(const [w,h] of [[400,1200],[1600,900],[600,600]])for(const aspect of [1,3])for(const zoom of [1,2,3])for(const position of [-100,0,50,100,200]){const r=photoCrop(w,h,aspect,zoom,position,position);assert.ok(Math.abs(r.width/r.height-aspect)<1e-9);assert.ok(r.x>=0&&r.y>=0&&r.x+r.width<=w+1e-8&&r.y+r.height<=h+1e-8);}});
