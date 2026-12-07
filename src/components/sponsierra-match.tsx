@@ -1,4 +1,5 @@
 'use client';
+import {useSveSponsors,VerificationLabel,PublicSources} from './sve-public';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Bot, Building2, Check, ChevronRight, Clock3, Cpu, Factory, Flag, Globe2, GraduationCap, Medal, Rocket, Search, ShieldCheck, Sparkles, Target, Wrench } from 'lucide-react';
@@ -47,7 +48,8 @@ const QUESTIONS: Question[]=[
 ];
 const EMPTY:MatchAnswers={team:'',support:'',stage:'',timeframe:'',priority:''};
 
-export default function SmartMatch({records}:{records:SponsorRecord[]}) {
+export default function SmartMatch({records:initialRecords}:{records:SponsorRecord[]}) {
+  const records=useSveSponsors(initialRecords);
   const [step,setStep]=useState(0);
   const [answers,setAnswers]=useState<MatchAnswers>(EMPTY);
   const results=useMemo(()=>records.map(record=>({record,match:scoreSponsor(record,answers)})).filter(item=>!item.match.archived).sort((a,b)=>b.match.score-a.match.score),[records,answers]);

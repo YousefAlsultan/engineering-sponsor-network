@@ -24,6 +24,8 @@ export default function SponSierraShell({children}:{children:React.ReactNode}) {
   const [collapsed,setCollapsed]=useState(false);
   const [mobile,setMobile]=useState(false);
   const [theme,setTheme]=useState<'light'|'dark'>('light');
+  const [admin,setAdmin]=useState(false);
+  useEffect(()=>{let active=true;const check=()=>{void fetch('/api/admin/summary',{cache:'no-store'}).then(r=>{if(active)setAdmin(r.ok);}).catch(()=>{if(active)setAdmin(false);});};check();window.addEventListener('sponsierra-auth-changed',check);return()=>{active=false;window.removeEventListener('sponsierra-auth-changed',check);};},[]);
   useEffect(()=>{const stored=window.localStorage.getItem('sponsierra-theme');if(stored==='dark')setTheme('dark')},[]);
   useEffect(()=>{document.documentElement.dataset.ssTheme=theme;window.localStorage.setItem('sponsierra-theme',theme)},[theme]);
   useEffect(()=>{
@@ -48,6 +50,7 @@ export default function SponSierraShell({children}:{children:React.ReactNode}) {
       <nav className="ss-nav">{NAV.map(item=><Link key={item.href} href={item.href} onClick={()=>setMobile(false)} title={item.title} className={`ss-nav-item ${(path===item.href||(item.href==='/sponsors'&&path.startsWith('/sponsors/')))?'is-active':''}`}><item.icon size={19}/><span>{item.title}</span>{item.href==='/match'&&<i className="ss-nav-new">NEW</i>}</Link>)}</nav>
       <div className="ss-sidebar-bottom">
         <div className="ss-nav-label">SPONSIERRA</div>
+        {admin&&<Link href="/admin/sponsor-intelligence" className={`ss-nav-item ${path.startsWith('/admin/')?'is-active':''}`}><LayoutGrid size={19}/><span>Sponsor Intelligence</span></Link>}
         <Link href="/about" title="About SponSierra" onClick={()=>setMobile(false)} className={`ss-nav-item ${path==='/about'?'is-active':''}`}><Info size={19}/><span>About SponSierra</span></Link>
         <div className="ss-sidebar-foot"><span className="ss-live-dot"/> System Online 2026</div>
       </div>

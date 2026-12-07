@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useSavedSponsors } from './saved-sponsors-provider';
+import {VerificationLabel} from './sve-public';
 import { ArrowUpRight, BadgePercent, Banknote, Check, CircuitBoard, Code2, Cpu, Factory, Gift, Globe2, Heart, Layers3, Package, Wrench, type LucideIcon } from 'lucide-react';
 import type { SponsorRecord } from '@/lib/sponsor-model';
 import { asList, asText, isArchived, sponsorInitials, sponsorUrl } from '@/lib/sponsor-view';
@@ -41,6 +42,7 @@ export default function SponsorCard({record, view='grid', match}:{
       {onSave&&<button className={`ss-bookmark ${saved?'is-saved':''}`} type="button" disabled={!accountSaves.ready||saving} aria-busy={saving} onClick={()=>onSave(record.id)} aria-label={saved?`Remove ${company} from saved sponsors`:`Save ${company}`} title={saving?'Saving…':saved?'Remove saved sponsor':'Save sponsor'} aria-pressed={saved}><Heart size={19} fill={saved?'currentColor':'none'}/></button>}
     </div>
     <p className="ss-card-copy">{asText(f['Public Summary'])||asText(f['What They Provide'])}</p>
+    <VerificationLabel record={record}/>
     <div className="ss-service-icons" aria-label="Available sponsorship resources">{types.slice(0,5).map(t=>{const Icon=serviceIcon(t);return <span className="ss-service-icon" tabIndex={0} key={t} data-tooltip={t} title={t} aria-label={t}><Icon size={18}/></span>})}{types.length>5&&<span className="ss-service-extra" tabIndex={0} title={types.slice(5).join(', ')} aria-label={`Other support: ${types.slice(5).join(', ')}`}>+{types.length-5}</span>}</div>
     {match&&<div className="ss-match-reasons">{match.reasons.slice(0,2).map(t=><span key={t}><Check size={12}/>{t}</span>)}</div>}
     <div className="ss-card-bottom">

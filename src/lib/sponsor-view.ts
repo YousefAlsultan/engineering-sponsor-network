@@ -16,15 +16,17 @@ export function isArchived(record: SponsorRecord): boolean {
   const status = asText(fields['Directory Status']);
   const deadline = asText(fields.Deadline);
   return ['Expired Archive', 'Recently Expired'].includes(status)
-    || fields['Application Status'] === 'Closed'
+    || ['Closed','closed'].includes(asText(fields['Application Status']))
     || (!!deadline && deadline < new Date().toISOString().slice(0, 10) && status !== 'Upcoming');
 }
 
 export function sponsorUrl(record: SponsorRecord) {
+  if(record.id.startsWith('sve-'))return `/sponsor?id=${encodeURIComponent(record.id)}`;
   return `/sponsors/${record.id}`;
 }
 
 export function officialUrl(record: SponsorRecord): string {
+  if(record.fields['SVE Managed']===true&&record.fields['SVE Application Enabled']!==true)return '';
   const url = asText(record.fields['Official Sponsorship URL']);
   return /^https:\/\//i.test(url) ? url : '';
 }

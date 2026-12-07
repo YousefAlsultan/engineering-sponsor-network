@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS sve_evidence(id TEXT PRIMARY KEY,company_id TEXT NOT 
 CREATE INDEX IF NOT EXISTS sve_evidence_opportunity ON sve_evidence(opportunity_id,validity);
 CREATE TABLE IF NOT EXISTS sve_runs(id TEXT PRIMARY KEY,kind TEXT NOT NULL CHECK(kind IN('scheduled','manual','discovery')),status TEXT NOT NULL CHECK(status IN('running','completed','failed')),started_at TEXT NOT NULL,completed_at TEXT,slot TEXT UNIQUE,requested_by TEXT,manifest TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(manifest)),seeded INTEGER NOT NULL DEFAULT 0,report TEXT CHECK(report IS NULL OR json_valid(report)));
 CREATE TABLE IF NOT EXISTS sve_commit_guards(id TEXT PRIMARY KEY,ok INTEGER NOT NULL CHECK(ok=1));
+CREATE TABLE IF NOT EXISTS sve_source_limits(domain TEXT PRIMARY KEY,next_allowed TEXT NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS sve_one_active_run ON sve_runs((1)) WHERE status='running';
 CREATE TABLE IF NOT EXISTS sve_jobs(id TEXT PRIMARY KEY,run_id TEXT NOT NULL REFERENCES sve_runs(id),kind TEXT NOT NULL CHECK(kind IN('verify','discover')),target TEXT NOT NULL,priority INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'queued' CHECK(status IN('queued','leased','done','failed','deferred')),attempts INTEGER NOT NULL DEFAULT 0,available_at TEXT NOT NULL,lease_until TEXT,lease_token TEXT,result TEXT CHECK(result IS NULL OR json_valid(result)),error TEXT,UNIQUE(run_id,kind,target));
 CREATE INDEX IF NOT EXISTS sve_job_queue ON sve_jobs(status,available_at,priority);

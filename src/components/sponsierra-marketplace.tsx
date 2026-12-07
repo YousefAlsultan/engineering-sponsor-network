@@ -1,4 +1,5 @@
 'use client';
+import {useSveSponsors,VerificationLabel,PublicSources} from './sve-public';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -36,7 +37,8 @@ function BlueprintScene(){return <div className="ss-hero-blueprint" aria-hidden=
   <circle className="ss-blueprint-beacon" cx="765" cy="190" r="5" fill="#ff6389"/><circle cx="420" cy="474" r="3" fill="#bbecf8"/>
   </svg><div className="ss-blueprint-scanner"/></div>}
 
-export default function Marketplace({records,compact=false,savedOnly:initialSavedOnly=false}:{records:SponsorRecord[];compact?:boolean;savedOnly?:boolean}) {
+export default function Marketplace({records:initialRecords,compact=false,savedOnly:initialSavedOnly=false}:{records:SponsorRecord[];compact?:boolean;savedOnly?:boolean}) {
+  const records=useSveSponsors(initialRecords);
   const heroRef=useRef<HTMLElement>(null);
   const [savedOnly,setSavedOnly]=useState(initialSavedOnly);
   const [query,setQuery]=useState('');

@@ -1,6 +1,6 @@
 import {body,bytes,HttpError,json,text} from './http.ts';
 export type Account={id:string;email:string;name:string;emailVerified:boolean};
-type StorageEnv=Pick<Cloudflare.Env,'DB'|'MEDIA'>;
+type StorageEnv=Pick<Cloudflare.Env,'DB'|'MEDIA'>&{SVE_DB?:D1Database};
 const fields=['display_name','headline','university','organization','major','graduation_year','location','bio','skills','featured_project','portfolio_url','contact_email','avatar_url','banner_url'] as const;
 export function defaultProfile(user:Account){return Object.fromEntries([...fields.map(field=>[field,field==='display_name'?user.name:'']),['user_id',user.id]]);}
 export async function profile(env:StorageEnv,user:Account){
@@ -81,7 +81,8 @@ export async function handleData(request:Request,env:StorageEnv,user:Account){
   if(table==='saved_sponsors'){
     if(request.method==='GET'){const rows=await env.DB.prepare('SELECT sponsor_id,created_at FROM saved_sponsors WHERE user_id=? ORDER BY created_at DESC').bind(user.id).all();return json({data:rows.results});}
     const id=text(request.method==='DELETE'?filters.sponsor_id:payload.sponsor_id,40,1);
-    if(!/^sponsor-([1-9]|1[0-9]|2[0-7])$/.test(id))throw new HttpError(400,'Unknown sponsor.');
+    const published=env.SVE_DB&&/^sve-[a-f0-9]{24}$/.test(id)?await env.SVE_DB.prepare("SELECT opportunity_id FROM sve_opportunities WHERE opportunity_id=? AND publication='published'").bind(id).first():null;
+    if(!/^sponsor-([1-9]|1[0-9]|2[0-7])$/.test(id)&&!published)throw new HttpError(400,'Unknown sponsor.');
     if(request.method==='DELETE')await env.DB.prepare('DELETE FROM saved_sponsors WHERE user_id=? AND sponsor_id=?').bind(user.id,id).run();
     else if(request.method==='POST')await env.DB.prepare('INSERT INTO saved_sponsors(user_id,sponsor_id,created_at) VALUES(?,?,?) ON CONFLICT DO NOTHING').bind(user.id,id,now).run();
     else throw new HttpError(405,'Method not allowed.');

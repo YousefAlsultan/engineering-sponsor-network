@@ -1,0 +1,9 @@
+'use client';
+import {createContext,useContext,useEffect,useState} from 'react';
+import type {SponsorRecord} from '@/lib/sponsor-model';
+import {asList,asText} from '@/lib/sponsor-view';
+const Context=createContext<SponsorRecord[]|null>(null);
+export function SvePublicProvider({children}:{children:React.ReactNode}){const [records,setRecords]=useState<SponsorRecord[]|null>(null);useEffect(()=>{let active=true;fetch('/api/sve/public',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(active&&Array.isArray(d?.records))setRecords(d.records);}).catch(()=>{});return()=>{active=false;};},[]);return <Context.Provider value={records}>{children}</Context.Provider>;}
+export function useSveSponsors(initial:SponsorRecord[]):SponsorRecord[]{const records=useContext(Context);return records??initial.map(r=>({...r,fields:{...r.fields,'SVE Managed':true,'SVE Application Enabled':false,'Verification Status':'pending','Application Status':'unknown','Last Verified':null}}));}
+export function VerificationLabel({record}:{record:SponsorRecord}){const f=record.fields,v=asText(f['Verification Status']),availability=asText(f['Application Status']),date=asText(f['Last Verified']);return <div className="ss-public-verification"><span>{v==='verified'?'Evidence verified':v==='confirmed_inactive'?'Confirmed inactive':v==='needs_review'?'Needs review':'Pending verification'}</span>{availability==='historical'&&<span>Historical sponsorship · Current availability unknown</span>}<span>{date?'Last verified '+new Date(date).toLocaleDateString('en-US',{timeZone:'America/New_York'}):'Not yet verified by SVE'}</span></div>;}
+export function PublicSources({record}:{record:SponsorRecord}){return <div className="ss-public-source">{asList(record.fields['SVE Evidence URLs']).filter(u=>/^https?:\/\//i.test(u)).map(u=><a key={u} href={u} target="_blank" rel="noopener noreferrer">Official supporting source ↗</a>)}</div>;}
