@@ -22,7 +22,7 @@ export function completeReport(result:Assessment,evidence:Evidence[]){
  if(!evidence.some(e=>e.url&&!e.private))missing.push('Public official supporting source');
  return {ready:missing.length===0,missing:[...new Set(missing)]};
 }
-export type ResearchReport={key:string;id:string;changeId:string|null;kind:'new'|'change';company:string;program:string;availability:string;confidence:number;details:Details;current:unknown;recommendation:string;sources:{title:string;url:string;excerpt:string;category:string;retrievedAt:string}[];reasons:string[]};
+export type ResearchReport={revision?:number;key:string;id:string;changeId:string|null;kind:'new'|'change';company:string;program:string;availability:string;confidence:number;details:Details;current:unknown;recommendation:string;sources:{title:string;url:string;excerpt:string;category:string;retrievedAt:string}[];reasons:string[]};
 export async function reportKey(id:string,revision:number,evidence:Evidence[],changeId:string|null){return hash(JSON.stringify([id,revision,changeId,evidence.map(e=>[e.id,e.hash,e.retrievedAt]).sort()]));}
 export async function queueResearch(db:D1Database,runId:string,id:string,now=Date.now()){
  await db.prepare("INSERT OR IGNORE INTO sve_jobs(id,run_id,kind,target,priority,available_at) VALUES(?,?,'verify',?,4,?)").bind(runId+':verify:'+id,runId,id,iso(now)).run();
