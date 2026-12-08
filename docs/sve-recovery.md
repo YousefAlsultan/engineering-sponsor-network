@@ -66,3 +66,5 @@ Assessments at this checkpoint:
 - Additional monthly cost: estimated $0 within current free limits; no paid plan enabled.
 - Ready to resume broad discovery: NO.
 - Founder manual research required: NO.
+
+Provider reconciliation at 2026-12-08T22:14:02.446Z returned Tavily account usage **401/1,000** (599 provider-reported credits remaining), unchanged from the earlier live probe. The local safety ledger remains **410/1,000**, leaving **590** available under the more conservative gate. Therefore the pilot's 5 credits are reserved exposure, not a claim that the provider charged five new credits. No counter was reset. Four validated AI analyses were cached by this checkpoint; metered post-instrumentation usage reached 90.07 neurons, still within the conservative 1,500-neuron reservation. Completed reports and notification batches remain zero.
