@@ -4,6 +4,7 @@
   "main":"src/sve/preview.ts",
   "compatibility_date":"2026-12-06",
   "minify":true,
+  "ai":{"binding":"AI"},
   "workers_dev":true,
   "preview_urls":false,
   "vars":{"SVE_AUTOMATION":"true"},

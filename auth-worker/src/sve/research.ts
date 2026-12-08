@@ -18,7 +18,7 @@ export function completeReport(result:Assessment,evidence:Evidence[]){
  if(!d.eligibility)missing.push('Documented eligibility');
  if(!d.benefits||!d.types.length)missing.push('Documented sponsorship benefits and categories');
  if(result.availability==='unknown')missing.push('Documented availability');
- if(result.availability==='open'&&(!d.applicationUrl||!d.instructions))missing.push('Official application instructions');
+ if(result.availability==='open'&&(!d.applicationUrl&&!d.applicationMethod||!d.instructions))missing.push('Official application instructions');
  if(!evidence.some(e=>e.url&&!e.private))missing.push('Public official supporting source');
  return {ready:missing.length===0,missing:[...new Set(missing)]};
 }
