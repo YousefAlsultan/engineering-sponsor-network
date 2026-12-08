@@ -18,5 +18,5 @@ export default {
   if(u.pathname.startsWith('/api/'))throw new HttpError(403,'This preview only enables Sponsor Intelligence and existing-account sign-in. Your profile data remains on sponsierra.com.');
   const response=await env.ASSETS.fetch(request);const headers=new Headers(response.headers);headers.set('X-Robots-Tag','noindex, nofollow');headers.set('X-Content-Type-Options','nosniff');headers.set('Referrer-Policy','strict-origin-when-cross-origin');headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");return new Response(response.body,{status:response.status,headers});
  }catch(error){return json({error:{message:error instanceof HttpError?error.message:'Sponsor Intelligence could not complete the request.'}},error instanceof HttpError?error.status:500);}},
- scheduled:(_event:ScheduledEvent,env:Env,ctx:ExecutionContext)=>ctx.waitUntil(env.SVE_AUTOMATION==='true'?(_event.cron==='*/5 * * * *'?tick(env):notifyReports(env)):Promise.resolve())
+ scheduled:(_event:ScheduledEvent,env:Env,ctx:ExecutionContext)=>ctx.waitUntil(env.SVE_AUTOMATION==='true'?(_event.cron==='* * * * *'?tick(env):notifyReports(env)):Promise.resolve())
 };
