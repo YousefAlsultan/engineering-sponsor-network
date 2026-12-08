@@ -6,7 +6,7 @@ export type Claims={company:string|null;program:string|null;usEligible:boolean|n
 export type Evidence={id:string;category:Category;url:string|null;title:string;excerpt:string;hash:string;retrievedAt:string;publishedAt:string|null;claims:Claims;identityApproved:boolean;reviewed:boolean;private:boolean};
 export type Assessment={verification:Verification;availability:Availability;confidence:number;reasons:string[];mandatory:string[];details:Details;applicationEnabled:boolean;evidenceIds:string[]};
 export type Config={enabled:boolean;monthlyLimit:number;discoveryPercent:number;threshold:number;maxAttempts:number;batchSize:number;queriesPerCycle:number;warnings:number[];sourceCategories:Category[];priorities:string[];searchEnabled:boolean;providerFreePlanConfirmed:boolean};
-export type SveEnv={REPORT_EMAIL?:Cloudflare.Env['AUTH_EMAIL'];REPORT_RECIPIENT?:string;SVE_DB?:D1Database;TAVILY_API_KEY?:string;SVE_AUTOMATION?:string};
+export type SveEnv={SVE_PROCESSOR?:{fetch(request:Request):Promise<Response>};SVE_PROCESSOR_TOKEN?:string;REPORT_EMAIL?:Cloudflare.Env['AUTH_EMAIL'];REPORT_RECIPIENT?:string;SVE_DB?:D1Database;TAVILY_API_KEY?:string;SVE_AUTOMATION?:string};
 export const INTERVAL=14*86400000;
 export const emptyDetails=():Details=>({description:null,types:[],benefits:null,amount:null,disciplines:[],eligibility:null,geography:null,organizations:null,competitions:[],applicationUrl:null,applicationMethod:null,instructions:null,deadline:null,deadlineType:null,restrictions:null,requiredDocuments:[],authorizedSubmission:false});
 export const normalized=(s:string)=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(inc|ltd|llc|corporation|corp)\b/g,'').replace(/[^a-z0-9]/g,'');

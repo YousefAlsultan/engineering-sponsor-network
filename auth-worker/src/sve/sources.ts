@@ -20,7 +20,8 @@ function robotsAllowed(text:string,path:string){
 }
 export {robotsAllowed};
 async function requestPublic(url:URL,fetcher:Fetcher){await publicDns(url.hostname,fetcher);return fetcher(url.href,{redirect:'manual',headers:{'User-Agent':'SponSierra-SVE/1.1 (+https://sponsierra.com/about)','Accept':'text/html,text/plain;q=0.8'},signal:AbortSignal.timeout(8000)});}
-export async function fetchSource(value:string,fetcher:Fetcher=fetch){
+export function compactSource(response:Response){return new HTMLRewriter().on('script,style,noscript,svg,iframe',{element(element){element.remove();}}).transform(response);}
+export async function fetchSource(value:string,fetcher:Fetcher=fetch,options:{compact?:(response:Response)=>Response|Promise<Response>}={}){
  let url=safeUrl(value);
  for(let hop=0;hop<2;hop++){
   const robots=await requestPublic(new URL('/robots.txt',url),fetcher);
@@ -30,7 +31,7 @@ export async function fetchSource(value:string,fetcher:Fetcher=fetch){
   if(r.status===429)throw new SourceError('rate_limit','Source rate-limited the request',true,retryAfter(r));if(r.status===401||r.status===403)throw new SourceError('blocked','Source requires access or blocks automation',false);if(r.status>=500)throw new SourceError('temporary_server','Temporary source error');if(!r.ok)throw new SourceError('missing','Source returned HTTP '+r.status,false);
   if(!/^(text\/html|text\/plain)/i.test(r.headers.get('content-type')??''))throw new SourceError('unsafe_content','Only public HTML or plain text sources are accepted',false);
   if(/noarchive|nosnippet|noai/i.test(r.headers.get('x-robots-tag')??''))throw new SourceError('restricted_content','Source disallows retaining extraction content',false);
-  let html:string;try{html=await boundedText(r,262144);}catch(e){if(e instanceof HttpError&&e.status===413)throw new SourceError('oversized_content','Source exceeds the 256 KiB safe extraction limit; manual review required',false);throw e;}if(/verify you are human|access denied|enable javascript and cookies to continue|<title[^>]*>[^<]*captcha/i.test(html))throw new SourceError('blocked','Source presents an access barrier',false);
+  let html:string;try{const raw=await boundedText(r,1048576),compact=options.compact??(typeof HTMLRewriter==='function'?compactSource:undefined);html=await boundedText(compact?await compact(new Response(raw,{headers:{'content-type':'text/html'}})):new Response(raw),262144);}catch(e){if(e instanceof HttpError&&e.status===413)throw new SourceError('oversized_content','Source exceeds bounded extraction limits (1 MiB raw / 256 KiB useful HTML)',false);throw e;}if(/verify you are human|access denied|enable javascript and cookies to continue|<title[^>]*>[^<]*captcha/i.test(html))throw new SourceError('blocked','Source presents an access barrier',false);
   return {url:url.href,html};
  }throw new SourceError('redirect','Too many redirects',false);
 }
