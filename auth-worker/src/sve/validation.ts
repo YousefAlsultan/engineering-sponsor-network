@@ -1,0 +1,3 @@
+import {z} from 'zod';
+const nullable=z.string().trim().max(10000).nullable(),strings=z.array(z.string().max(100)).max(40);
+export const detailsSchema=z.object({description:nullable,types:strings,benefits:nullable,amount:nullable,disciplines:strings,eligibility:nullable,geography:nullable,organizations:nullable,competitions:strings,applicationUrl:z.string().max(2000).nullable(),applicationMethod:nullable,instructions:nullable,deadline:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),deadlineType:nullable,restrictions:nullable,requiredDocuments:strings,authorizedSubmission:z.literal(false)}).strict();
