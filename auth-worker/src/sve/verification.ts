@@ -14,7 +14,7 @@ export function extractClaims(html:string,url:string,company:string,program:stri
  const seasonal=/\b(annual|seasonal|application (?:window|period))\b/i.test(relevant),invited=/invitation.only|invite.only/i.test(relevant);
  const availability=closed?'closed':invited?'invitation_only':open?'open':seasonal?'seasonal':historical?'historical':'unknown';
  details.types=Object.entries(types).filter(([,rx])=>rx.test(relevant)).map(([k])=>k);details.description=relevant||null;details.benefits=sentences.find(s=>/provide|offer|receive|support.*with/i.test(s))?.slice(0,500)??null;
- details.eligibility=sentences.find(s=>/eligible|eligibility|must be|available to/i.test(s))?.slice(0,500)??null;details.geography=us===true?'Explicit U.S. eligibility':us===false?'Explicitly excludes U.S. teams':null;
+ details.eligibility=sentences.find(s=>/eligible|eligibility|must be|available to/i.test(s))?.slice(0,500)??relevant.match(/\b(?:for|to|supports?|open to|sponsors?)\b[^.!?]{0,160}\b(?:university|student|collegiate|college)\b[^.!?]{0,80}\b(?:teams|organizations|competitions)\b[^.!?]{0,100}/i)?.[0]??null;details.geography=us===true?'Explicit U.S. eligibility':us===false?'Explicitly excludes U.S. teams':null;
  details.instructions=sentences.find(s=>/apply|application|request sponsorship|submit/i.test(s))?.slice(0,800)??null;
  // Only an explicitly labelled application link on this official page may become a proposal.
  for(const m of html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){if(/^(apply(?: now| for sponsorship)?|sponsorship application|request sponsorship)$/i.test(plain(m[2]))){try{details.applicationUrl=safeUrl(new URL(m[1],url).href).href;details.applicationMethod='external_portal';}catch{}break;}}

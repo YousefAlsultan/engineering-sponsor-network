@@ -95,7 +95,7 @@ export default function Marketplace({records:initialRecords,compact=false,savedO
         {filtered.length?<div className={`ss-sponsor-grid ${view==='list'?'ss-sponsor-grid-list':''}`}>{filtered.map(r=><SponsorCard key={r.id} record={r} view={view}/>)}</div>:<div className="ss-empty-state"><Search size={33}/><h3>{savedOnly&&!saved.length?"Your shortlist starts here":"No matches for those filters"}</h3><p>{savedOnly&&!saved.length?"Save sponsors using the heart on any card. They’ll appear here when you return.":"Try a different team type, resource, or keyword."}</p>{savedOnly&&!saved.length?<Link href="/sponsors" className="ss-button ss-button-red">Explore sponsors</Link>:<button onClick={()=>{setQuery('');setTeam('');setSupport('');setArchived(false)}}>Reset filters</button>}</div>}
         </>}
       </section>
-      <section className="ss-bottom-cta" data-ss-reveal><div><span className="ss-eyebrow ss-eyebrow-light">BUILD SOMETHING REMARKABLE</span><h2>Your team deserves to be seen.</h2><p>Create a team profile, showcase your work, and get ready to connect with future partners.</p></div><Link href="/profile" className="ss-button ss-button-white">Build your team profile <ArrowRight size={18}/></Link></section>
+      <section className="ss-bottom-cta" data-ss-reveal><div><span className="ss-eyebrow ss-eyebrow-light">BUILD SOMETHING REMARKABLE</span><h2>Your team deserves to be seen.</h2><p>Create your student profile, save useful opportunities, and prepare for your next project.</p></div><Link href="/profile" className="ss-button ss-button-white">Build your profile <ArrowRight size={18}/></Link></section>
     </div>
   </div>;
 }
