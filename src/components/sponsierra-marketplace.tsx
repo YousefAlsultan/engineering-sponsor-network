@@ -18,7 +18,7 @@ const CATEGORIES = [
   {title:'All opportunities',desc:'Explore the entire sponsor network.',icon:Compass,value:'All'},
 ];
 const TEAMS=['Formula SAE','Baja SAE','Rocketry','Robotics','CubeSat / Satellite','UAV / Drone','Solar Car'];
-const TYPES=['Cash Sponsorship','Complimentary Products','Components','Manufacturing','Electronics','Software','Technical Services','Materials','Discount'];
+const DEFAULT_TYPES=['Cash Sponsorship','Complimentary Products','Components','Manufacturing','Electronics','Software','Technical Services','Materials','Discount'];
 
 function BlueprintScene(){return <div className="ss-hero-blueprint" aria-hidden="true"><svg viewBox="0 0 900 610" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs><pattern id="bp-grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" stroke="#83b9d2" strokeOpacity=".19" strokeWidth="1"/></pattern><pattern id="bp-small" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M7 0H0V7" stroke="#83b9d2" strokeOpacity=".07" strokeWidth=".6"/></pattern><radialGradient id="bp-glow"><stop stopColor="#73baca" stopOpacity=".24"/><stop offset="1" stopColor="#73baca" stopOpacity="0"/></radialGradient></defs>
@@ -39,6 +39,7 @@ function BlueprintScene(){return <div className="ss-hero-blueprint" aria-hidden=
 
 export default function Marketplace({records:initialRecords,compact=false,savedOnly:initialSavedOnly=false}:{records:SponsorRecord[];compact?:boolean;savedOnly?:boolean}) {
   const records=useSveSponsors(initialRecords);
+  const TYPES=[...new Set([...DEFAULT_TYPES,...records.flatMap(r=>[...asList(r.fields['Sponsorship Type']),...asList(r.fields['Sponsorship Categories'])])])];
   const heroRef=useRef<HTMLElement>(null);
   const [savedOnly,setSavedOnly]=useState(initialSavedOnly);
   const [query,setQuery]=useState('');
@@ -56,10 +57,10 @@ export default function Marketplace({records:initialRecords,compact=false,savedO
     window.addEventListener('scroll',update,{passive:true});update();return ()=>{window.removeEventListener('scroll',update);window.cancelAnimationFrame(frame)};
   },[compact]);
   const filtered=useMemo(()=>records.filter(r=>{
-    const f=r.fields; const hay=[asText(f['Company Name']),asText(f['Sponsorship Program Name']),asText(f['Public Summary']),asText(f['What They Provide'])].join(' ').toLowerCase();
+    const f=r.fields; const hay=[asText(f['Company Name']),asText(f['Sponsorship Program Name']),asText(f['Public Summary']),asText(f['What They Provide']),asText(f['Company Industry']),asText(f['Public Tags']),asText(f['Sponsorship Categories'])].join(' ').toLowerCase();
     return (!savedOnly||saved.includes(r.id)) && (!query||hay.includes(query.trim().toLowerCase()))
       && (!team||asList(f['Engineering Team Types']).some(t=>t===team||t==='All Engineering Teams'))
-      && (!support||asList(f['Sponsorship Type']).includes(support))
+      && (!support||[...asList(f['Sponsorship Type']),...asList(f['Sponsorship Categories'])].some(t=>t.toLowerCase()===support.toLowerCase()))
       && (savedOnly||archived||!isArchived(r));
   }),[records,query,team,support,archived,savedOnly,saved]);
   const current=records.filter(r=>!isArchived(r)).length;

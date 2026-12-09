@@ -7,9 +7,9 @@ export async function bytes(request:Pick<Request,'headers'|'body'>,max:number):P
   while(true){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;if(length>max){await reader.cancel();throw new HttpError(413,'Request is too large.');}parts.push(value);}
   const out=new Uint8Array(length);let offset=0;for(const part of parts){out.set(part,offset);offset+=part.length;}return out;
 }
-export async function body(request:Pick<Request,'headers'|'body'>):Promise<Record<string,unknown>>{
+export async function body(request:Pick<Request,'headers'|'body'>,max=16384):Promise<Record<string,unknown>>{
   if(!request.headers.get('content-type')?.includes('application/json'))throw new HttpError(415,'Use JSON for this request.');
-  try{const value=JSON.parse(new TextDecoder().decode(await bytes(request,16384)));if(!value||typeof value!=='object'||Array.isArray(value))throw new Error();return value;}
+  try{const value=JSON.parse(new TextDecoder().decode(await bytes(request,max)));if(!value||typeof value!=='object'||Array.isArray(value))throw new Error();return value;}
   catch(error){if(error instanceof HttpError)throw error;throw new HttpError(400,'Invalid JSON request.');}
 }
 export function text(value:unknown,max:number,min=0):string{if(typeof value!=='string'||value.length>max||value.trim().length<min)throw new HttpError(400,'Check the required fields and their length.');return value;}

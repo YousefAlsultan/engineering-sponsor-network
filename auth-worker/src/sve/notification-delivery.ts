@@ -35,7 +35,7 @@ async function deliverReports(env:SveEnv,now:number){
  const expired=await db.prepare("UPDATE sve_notification_batches SET status='uncertain',error_code='interrupted_send' WHERE status='leased' AND lease_until<? RETURNING id").bind(iso(now)).all();
  if(expired.results.length)await alert(db,'notification_uncertain','Email delivery needs provider reconciliation after an interrupted send. Completed reports are safe in the dashboard.','warning');
  const token=crypto.randomUUID();
- const batch=await db.prepare("UPDATE sve_notification_batches SET status='leased',attempts=attempts+1,lease_token=?,lease_until=? WHERE id=(SELECT id FROM sve_notification_batches WHERE status IN('pending','retry') AND due_at<=? ORDER BY due_at,id LIMIT 1) AND status IN('pending','retry') RETURNING *").bind(token,iso(now+300000),iso(now)).first<Batch>();
+ const batch=await db.prepare("UPDATE sve_notification_batches SET status='leased',attempts=attempts+1,lease_token=?,lease_until=? WHERE id=(SELECT id FROM sve_notification_batches WHERE status IN('pending','retry') AND due_at<=? AND (kind='reports' AND coalesce((SELECT reports_enabled FROM sve_notification_preferences WHERE id=1),1)=1 OR kind='summary' AND coalesce((SELECT summary_enabled FROM sve_notification_preferences WHERE id=1),1)=1) ORDER BY due_at,id LIMIT 1) AND status IN('pending','retry') RETURNING *").bind(token,iso(now+300000),iso(now)).first<Batch>();
  if(!batch)return;
  try{
   let subject:string,text:string,html:string;

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import type {CSSProperties} from 'react';
 import { useSavedSponsors } from './saved-sponsors-provider';
 import {VerificationLabel} from './sve-public';
 import { ArrowUpRight, BadgePercent, Banknote, Check, CircuitBoard, Code2, Cpu, Factory, Gift, Globe2, Heart, Layers3, Package, Wrench, type LucideIcon } from 'lucide-react';
@@ -31,13 +32,14 @@ export default function SponsorCard({record, view='grid', match}:{
   const company=asText(f['Company Name']);
   const status=asText(f['Application Status']);
   const archived=isArchived(record);
-  const types=asList(f['Sponsorship Type']);
+  const types=[...new Set([...asList(f['Sponsorship Type']),...asList(f['Sponsorship Categories'])])];
   const recordNumber=Number(record.id.split('-').pop());
-  const palette=Number.isFinite(recordNumber)?recordNumber%6:0;
-  return <article className={`ss-sponsor-card ss-palette-${palette} ${view==='list'?'ss-sponsor-list':''} ${match?'ss-has-match':''}`}>
+  const configured=Number(f['SVE Card Palette']);const palette=f['SVE Card Palette']!==null&&f['SVE Card Palette']!==undefined&&Number.isInteger(configured)&&configured>=0&&configured<=5?configured:Number.isFinite(recordNumber)?recordNumber%6:0;
+  const accents:Record<string,string>={scarlet:'#bc123d',gray:'#64748b',blue:'#2563a6',green:'#167d66',amber:'#ad6515',purple:'#7752a9'};
+  return <article style={{borderTopColor:accents[asText(f['SVE Accent'])]??undefined} as CSSProperties} className={`ss-sponsor-card ss-palette-${palette} ${view==='list'?'ss-sponsor-list':''} ${match?'ss-has-match':''}`}>
     {match&&<div className="ss-match-strip"><span>Compatibility</span><div className="ss-match-pill"><strong>{match.score}%</strong><span>match</span></div></div>}
     <div className="ss-card-main">
-      <div className="ss-card-logo">{sponsorInitials(record)}</div>
+      <div className="ss-card-logo">{asText(f['Company Logo / Thumbnail URL'])?<img src={asText(f['Company Logo / Thumbnail URL'])} alt={company+' logo'} style={{width:'100%',height:'100%',objectFit:'contain',objectPosition:asText(f['SVE Logo Position'])||'center'}}/>:sponsorInitials(record)}</div>
       <div className="ss-card-identity"><h3 className="ss-card-company">{company}</h3><div className="ss-card-program">{asText(f['Sponsorship Program Name'])}</div></div>
       {onSave&&<button className={`ss-bookmark ${saved?'is-saved':''}`} type="button" disabled={!accountSaves.ready||saving} aria-busy={saving} onClick={()=>onSave(record.id)} aria-label={saved?`Remove ${company} from saved sponsors`:`Save ${company}`} title={saving?'Saving…':saved?'Remove saved sponsor':'Save sponsor'} aria-pressed={saved}><Heart size={19} fill={saved?'currentColor':'none'}/></button>}
     </div>

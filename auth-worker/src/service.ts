@@ -16,7 +16,7 @@ export async function handleRequest(request:Request,env:RuntimeEnv,mailOverride?
   const url=new URL(request.url),path=url.pathname;
   try {
     if(!path.startsWith('/api/'))return await env.ASSETS.fetch(request);
-    if(path==='/api/sve/public'&&request.method==='GET')return env.SVE_ENGINE?await env.SVE_ENGINE.fetch(request):await publicRecords(env);
+    if((path==='/api/sve/public'||path.startsWith('/api/sve/logo/'))&&request.method==='GET')return env.SVE_ENGINE?await env.SVE_ENGINE.fetch(request):await publicRecords(env);
     const ready=env.AUTH_ENABLED==='true'&&env.EMAIL_ENABLED==='true'&&Boolean(env.AUTH_SECRET&&env.AUTH_SECRET.length>=32);
     if(path==='/api/status')return json({provider:'cloudflare',registrationEnabled:ready,registrationMode:env.REGISTRATION_MODE==='owner-test'?'owner-test':'public',ready,reason:ready?null:'Account registration is not available yet. Email delivery and production security checks are still being completed.'});
     if(!ready){if(path==='/api/session')return json({user:null,state:'unavailable'});throw new HttpError(503,'Account services are not available yet. Please try again after setup is complete.');}
@@ -99,7 +99,7 @@ export async function handleRequest(request:Request,env:RuntimeEnv,mailOverride?
     const verified=await assured();if(!verified)throw new HttpError(401,'Sign in with your passcode and complete any enabled authenticator check to continue.');
     const user=verified.user as Account;
     await limit('api-user:'+user.id,100,60000);
-    if(path==='/api/sve/admin'){
+    if(path==='/api/sve/admin'||path==='/api/sve/logo-upload'){
       if(!env.ADMIN_EMAIL||user.email.toLowerCase()!==env.ADMIN_EMAIL.toLowerCase())throw new HttpError(403,'Administrator access required.');
       return env.SVE_ENGINE?await env.SVE_ENGINE.fetch(request):await adminRequest(request,env,user.id);
     }

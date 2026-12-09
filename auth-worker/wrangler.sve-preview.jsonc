@@ -9,6 +9,7 @@
   "preview_urls":false,
   "vars":{"SVE_AUTOMATION":"true"},
   "d1_databases":[{"binding":"SVE_DB","database_name":"sponsierra-sve-preview","database_id":"7e7983b4-fc05-40bf-8ab6-b0ba449a1ec9","migrations_dir":"sve-migrations"}],
+  "r2_buckets":[{"binding":"SVE_MEDIA","bucket_name":"sponsierra-media-v2"}],
   "send_email":[{"name":"REPORT_EMAIL"}],
   "services":[{"binding":"SVE_PROCESSOR","service":"sponsierra-sve-preview"},{"binding":"ACCOUNTS","service":"sponsierra-app"}],
   "assets":{"directory":"../out","binding":"ASSETS","run_worker_first":["/api/*"]},
