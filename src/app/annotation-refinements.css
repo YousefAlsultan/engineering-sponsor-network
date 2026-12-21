@@ -50,3 +50,15 @@ html[data-ss-theme=dark] .ss-directory-tabs button{background:#2e253a;color:#ded
 
 .ss-product-logo,.ss-hero-product-logo .ss-product-logo{background:transparent;box-shadow:none;border-radius:0}.ss-sidebar .ss-product-logo{filter:drop-shadow(0 0 1px #ffffffc0)}
 .ss-sidebar .ss-product-logo{filter:brightness(1.9) drop-shadow(0 1px 2px #00000020)}html[data-ss-theme=dark] .ss-hero-product-logo{filter:brightness(1.9)}
+
+
+/* Dark navigation rail, without changing the light theme. */
+html[data-ss-theme="dark"] .ss-sidebar { background: linear-gradient(165deg, #1d2a3c 0%, #182434 65%, #131e2d 100%); border-right-color: #40516a; box-shadow: 8px 0 28px #080e1880; }
+html[data-ss-theme="dark"] .ss-sidebar:before { filter: grayscale(1) invert(1); opacity: .06; }
+html[data-ss-theme="dark"] .ss-sidebar .ss-nav-label, html[data-ss-theme="dark"] .ss-sidebar .ss-sidebar-foot { color: #b0bfd2; border-color: #40516a; }
+html[data-ss-theme="dark"] .ss-sidebar .ss-nav-item { background: #26364a; border-color: #465a72; color: #e6edf7; box-shadow: none; }
+html[data-ss-theme="dark"] .ss-sidebar .ss-nav-item:hover { background: #344861; border-color: #7187a1; color: #fff; box-shadow: none; }
+html[data-ss-theme="dark"] .ss-sidebar .ss-nav-item.is-active, html[data-ss-theme="dark"] .ss-sidebar .ss-nav-item.is-active:hover { background: linear-gradient(115deg, #b0001b, #d61935); border-color: #e45b6e; color: #fff; }
+html[data-ss-theme="dark"] .ss-sidebar .ss-sidebar-toggle { background: #26364a; border-color: #536982; color: #e6edf7; box-shadow: none; }
+html[data-ss-theme="dark"] .ss-sidebar .ss-sidebar-toggle:hover { background: #344861; border-color: #7187a1; color: #fff; }
+html[data-ss-theme="dark"] .ss-sidebar .ss-product-logo { filter: brightness(1.9) !important; }
