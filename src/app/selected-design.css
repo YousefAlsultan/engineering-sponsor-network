@@ -114,3 +114,17 @@ html[data-ss-theme="dark"] .ss-photo-remove{color:#ffb5cc;border-color:#986378}
 
 .ss-sponsor-card:has(.ss-match-reasons){grid-template-rows:6rem 7rem 2.75rem auto auto}
 @media(max-width:680px){.ss-sponsor-card:has(.ss-match-reasons){grid-template-rows:auto auto auto auto auto}}
+
+/* Keep card content in shared rows so verification text cannot overlap resource icons. */
+.ss-sponsor-grid > .ss-sponsor-card:not(.ss-sponsor-list){grid-template-rows:auto auto auto auto auto auto auto}
+.ss-sponsor-grid > .ss-sponsor-card:not(.ss-sponsor-list) > .ss-match-strip{grid-row:1}
+.ss-sponsor-grid > .ss-sponsor-card:not(.ss-sponsor-list) > .ss-card-main{grid-row:2}
+.ss-sponsor-grid > .ss-sponsor-card:not(.ss-sponsor-list) > .ss-card-copy{grid-row:3}
+.ss-sponsor-grid > .ss-sponsor-card:not(.ss-sponsor-list) > .ss-public-verification{grid-row:4;min-width:0;align-self:start;align-items:flex-start}
+.ss-sponsor-grid > .ss-sponsor-card:not(.ss-sponsor-list) > .ss-service-icons{grid-row:5;flex-wrap:nowrap}
+.ss-sponsor-grid > .ss-sponsor-card:not(.ss-sponsor-list) > .ss-match-reasons{grid-row:6}
+.ss-sponsor-grid > .ss-sponsor-card:not(.ss-sponsor-list) > .ss-card-bottom{grid-row:7}
+@supports (grid-template-rows:subgrid){.ss-sponsor-grid > .ss-sponsor-card:not(.ss-sponsor-list){grid-row:span 7;grid-template-rows:subgrid;row-gap:10px}}
+.ss-sponsor-card .ss-service-icon,.ss-sponsor-card .ss-service-extra{flex:0 1 36px;min-width:24px;aspect-ratio:1;height:auto}
+@media (min-width:681px){.ss-sponsor-card.ss-sponsor-list{grid-template-rows:repeat(5,auto)}.ss-sponsor-list > .ss-match-strip{grid-column:2;grid-row:1}.ss-sponsor-list > .ss-card-main{grid-column:1;grid-row:1 / 6}.ss-sponsor-list > .ss-card-copy{grid-column:2;grid-row:2}.ss-sponsor-list > .ss-public-verification{grid-column:2;grid-row:3;min-width:0;align-self:start;align-items:flex-start}.ss-sponsor-list > .ss-service-icons{grid-column:2;grid-row:4;flex-wrap:nowrap}.ss-sponsor-list > .ss-match-reasons{grid-column:2;grid-row:5}.ss-sponsor-list > .ss-card-bottom{grid-column:3;grid-row:1 / 6}}
+@media (min-width:681px) and (max-width:1200px){.ss-sponsor-card.ss-sponsor-list{grid-template-rows:repeat(6,auto)}.ss-sponsor-list > .ss-card-main{grid-row:1 / 7}.ss-sponsor-list > .ss-card-bottom{grid-column:2;grid-row:6}}
