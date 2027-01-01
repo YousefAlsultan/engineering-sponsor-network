@@ -3,7 +3,8 @@ import {sendAccountCode} from './email.ts';
 import {body,HttpError,json,keyedDigest} from './http.ts';
 import {handleData,handleMedia,handleRpc,type Account} from './data.ts';
 import {validatePassphrase} from './policy.ts';
-import {adminRequest,publicRecords} from './sve/routes.ts';
+import {directoryApi as adminRequest} from './directory/api.ts';
+import {publicRecords} from './directory/public.ts';
 import type {SveEnv} from './sve/model.ts';
 
 export type RuntimeEnv=Pick<Cloudflare.Env,'DB'|'MEDIA'|'AUTH_EMAIL'|'ASSETS'>&SveEnv&{
