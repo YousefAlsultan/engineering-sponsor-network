@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import {availabilityLabel} from '@/lib/directory-fields';
 import type {CSSProperties} from 'react';
 import { useSavedSponsors } from './saved-sponsors-provider';
 import {VerificationLabel} from './sve-public';
@@ -43,13 +44,13 @@ export default function SponsorCard({record, view='grid', match}:{
       <div className="ss-card-identity"><h3 className="ss-card-company">{company}</h3><div className="ss-card-program">{asText(f['Sponsorship Program Name'])}</div></div>
       {onSave&&<button className={`ss-bookmark ${saved?'is-saved':''}`} type="button" disabled={!accountSaves.ready||saving} aria-busy={saving} onClick={()=>onSave(record.id)} aria-label={saved?`Remove ${company} from saved sponsors`:`Save ${company}`} title={saving?'Saving…':saved?'Remove saved sponsor':'Save sponsor'} aria-pressed={saved}><Heart size={19} fill={saved?'currentColor':'none'}/></button>}
     </div>
-    <p className="ss-card-copy">{asText(f['Public Summary'])||asText(f['What They Provide'])}</p>
-    <VerificationLabel record={record}/>
-    <div className="ss-service-icons" aria-label="Available sponsorship resources">{types.slice(0,5).map(t=>{const Icon=serviceIcon(t);return <span className="ss-service-icon" tabIndex={0} key={t} data-tooltip={t} title={t} aria-label={t}><Icon size={18}/></span>})}{types.length>5&&<span className="ss-service-extra" tabIndex={0} title={types.slice(5).join(', ')} aria-label={`Other support: ${types.slice(5).join(', ')}`}>+{types.length-5}</span>}</div>
+    <p className="ss-card-copy">{asText(f['Public Summary'])||asText(f['What They Provide'])}</p><div className="ss-card-facts"><p><strong>Benefit</strong><span>{asText(f['Estimated Sponsorship Value'])||asText(f['What They Provide'])||'Not yet confirmed'}</span></p><p><strong>Eligibility</strong><span>{asText(f['Eligibility / Requirements'])||'Not yet confirmed'}</span></p>{asList(f['Engineering Team Types']).length>0&&<p><strong>Disciplines</strong><span>{asList(f['Engineering Team Types']).slice(0,2).join(' · ')}</span></p>}{f.Deadline&&<p><strong>Deadline</strong><span>{asText(f.Deadline)}</span></p>}</div>
+    <VerificationLabel record={record} compact/>
+    <div className="ss-card-type-chips" aria-label="Sponsorship types">{types.slice(0,5).map(t=>{const Icon=serviceIcon(t);return <span className="ss-service-icon" tabIndex={0} key={t} data-tooltip={t} title={t} aria-label={t}>{t}</span>})}{types.length>5&&<span className="ss-service-extra" tabIndex={0} title={types.slice(5).join(', ')} aria-label={`Other support: ${types.slice(5).join(', ')}`}>+{types.length-5}</span>}</div>
     {match&&<div className="ss-match-reasons">{match.reasons.slice(0,2).map(t=><span key={t}><Check size={12}/>{t}</span>)}</div>}
     <div className="ss-card-bottom">
-      <div className="ss-card-meta"><span className={`ss-card-status ${archived?'is-archived':'is-current'}`}>{archived?'Archived':status==='Seasonal'?'Upcoming':status||'Ongoing'}</span></div>
-      <Link href={sponsorUrl(record)} className="ss-card-arrow" aria-label={`View ${company} sponsorship`}><span>Explore program</span><ArrowUpRight size={18}/></Link>
+      <div className="ss-card-meta"><span className={`ss-card-status ${archived?'is-archived':'is-current'}`}>{availabilityLabel(status||'unknown')}</span></div>
+      <Link href={sponsorUrl(record)} className="ss-card-arrow" aria-label={`View ${company} sponsorship`}><span>View details</span><ArrowUpRight size={18}/></Link>
     </div>
   </article>;
 }

@@ -1,3 +1,4 @@
+import {canonicalType} from './directory-fields.ts';
 import type { PublicValue, SponsorRecord } from './sponsor-model';
 
 export function asText(value: PublicValue | undefined): string {
@@ -16,7 +17,7 @@ export function isArchived(record: SponsorRecord): boolean {
   const status = asText(fields['Directory Status']);
   const deadline = asText(fields.Deadline);
   return ['Expired Archive', 'Recently Expired'].includes(status)
-    || ['Closed','closed'].includes(asText(fields['Application Status']))
+    || ['Closed','closed','temporarily_closed','discontinued'].includes(asText(fields['Application Status']))
     || (!!deadline && deadline < new Date().toISOString().slice(0, 10) && status !== 'Upcoming');
 }
 
@@ -54,7 +55,7 @@ export function scoreSponsor(record: SponsorRecord, answers: MatchAnswers) {
   let score = 0;
   if (teams.includes(answers.team)) { score += 45; reasons.push(`Supports ${answers.team}`); }
   else if (teams.includes('All Engineering Teams')) { score += 36; reasons.push('Supports engineering teams'); }
-  if (supports.includes(answers.support)) { score += 45; reasons.push(`Offers ${answers.support.toLowerCase()}`); }
+  if (supports.map(canonicalType).includes(canonicalType(answers.support))) { score += 45; reasons.push(`Offers ${answers.support.toLowerCase()}`); }
   if (!archive) { score += 10; reasons.push('Current or upcoming program'); }
   return {score: Math.min(score, 100), reasons, archived: archive};
 }

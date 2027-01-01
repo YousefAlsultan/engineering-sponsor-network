@@ -9,5 +9,5 @@ export default async function Page({params}:{params:Promise<{id:string}>}) {
   const {id}=await params;
   const record=(await getPublicSponsors()).find(s=>s.id===id);
   if (!record) notFound();
-  return <SponsorDetail record={record}/>;
+  return <SponsorDetail record={{id,fields:{}}}/>;
 }

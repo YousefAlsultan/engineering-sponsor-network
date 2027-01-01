@@ -1,2 +1,2 @@
-import SponsorIntelligence from '@/components/sponsor-intelligence';
-export default function Page(){return <SponsorIntelligence/>;}
+import {redirect} from 'next/navigation';
+export default function Page(){redirect('/admin/sponsor-manager');}
